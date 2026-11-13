@@ -5,6 +5,11 @@
 
 Все моды коллекции находятся в собственной категории `XenoMods`.
 
+Для [Free Pascal-версии игры](https://github.com/pakompom/SpaceRangersHD_FPC)
+есть отдельная сборка [XenoModsFPC](https://github.com/Xenomorphchyma/XenoModsFPC):
+нативные части модов встроены в её `Rangers.exe`, XenoNativeLoader там не
+нужен.
+
 ## Установка
 
 1. Распакуйте релизный ZIP в корень игры. `dsound.dll`, `XenoCore.dll` и каталог
