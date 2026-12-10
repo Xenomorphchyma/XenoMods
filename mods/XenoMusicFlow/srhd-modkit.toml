@@ -1,0 +1,17 @@
+schema = "srhd-modkit-project-v1"
+name = "XenoMusicFlow"
+mod_root = "."
+prefix = "XenoMods/XenoMusicFlow"
+default_variant = "release"
+build_root = ".srhd-build"
+cache_root = ".srhd-cache"
+
+[variants.release]
+
+[[external_builds]]
+id = "native"
+kind = "xeno-native-plugin"
+project = "SOURCE/Native/build.ps1"
+# Build separately with the reviewed script, then validate/package this DLL.
+mode = "prebuilt"
+outputs = ["Native/XenoMusicFlow.XenoPlugin.dll"]

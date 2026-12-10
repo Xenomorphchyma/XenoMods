@@ -1,4 +1,4 @@
-name: Build XenoMods archive
+name: Build XenoMods archives
 
 on:
   workflow_dispatch:
@@ -12,7 +12,7 @@ on:
       - "v*"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   build:
@@ -31,9 +31,9 @@ jobs:
             $tag = "${{ github.ref_name }}"
             "value=$($tag.TrimStart('v'))" >> $env:GITHUB_OUTPUT
           }
-      - name: Build archive
+      - name: Build archives
         shell: pwsh
-        run: ./packaging/build-release.ps1 -Version "${{ steps.version.outputs.value }}"
+        run: ./packaging/build-release.ps1 -Version "${{ steps.version.outputs.value }}" -Split
       - uses: actions/upload-artifact@v4
         with:
           name: XenoMods-${{ steps.version.outputs.value }}
@@ -41,29 +41,3 @@ jobs:
             dist/*.zip
             dist/*.manifest.json
             dist/*.sha256
-      - name: Publish GitHub release
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          $tag = "${{ github.ref_name }}"
-          gh release view $tag *> $null
-          if ($LASTEXITCODE -eq 0) {
-            gh release upload $tag `
-              dist/*.zip `
-              dist/*.manifest.json `
-              dist/*.sha256 `
-              --clobber
-            gh release edit $tag `
-              --title "XenoMods ${{ steps.version.outputs.value }}" `
-              --notes-file README.md
-          } else {
-            gh release create $tag `
-              dist/*.zip `
-              dist/*.manifest.json `
-              dist/*.sha256 `
-              --verify-tag `
-              --title "XenoMods ${{ steps.version.outputs.value }}" `
-              --notes-file README.md
-          }

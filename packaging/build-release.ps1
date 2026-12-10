@@ -7,7 +7,10 @@ param(
     [switch]$Force,
 
     [Parameter()]
-    [string]$OutputDirectory = 'dist'
+    [string]$OutputDirectory = 'dist',
+
+    [Parameter()]
+    [switch]$Split
 )
 
 $ErrorActionPreference = 'Stop'
@@ -20,6 +23,8 @@ $bundleRoot = Join-Path $workRoot ('XenoMods-' + $Version)
 $archivePath = Join-Path $distRoot ('XenoMods-' + $Version + '.zip')
 $manifestPath = Join-Path $distRoot ('XenoMods-' + $Version + '.manifest.json')
 $shaPath = Join-Path $distRoot ('XenoMods-' + $Version + '.sha256')
+$backgroundArchivePath = Join-Path $distRoot ('XenoBG-' + $Version + '.zip')
+$loaderArchivePath = Join-Path $distRoot ("$($config.loader.name)-$($config.loader.version).zip")
 
 function Assert-WithinRepo([string]$Path) {
     $repoFull = [IO.Path]::GetFullPath($repoRoot).TrimEnd('\') + '\'
@@ -29,7 +34,23 @@ function Assert-WithinRepo([string]$Path) {
     }
 }
 
-foreach ($path in @($workRoot, $archivePath, $manifestPath, $shaPath)) {
+function Get-ModuleList([string[]]$Lines, [string]$Field) {
+    $pattern = '^\s*' + [regex]::Escape($Field) + '\s*=(.*)$'
+    foreach ($line in $Lines) {
+        if ($line -match $pattern) {
+            foreach ($value in ($Matches[1] -split ',')) {
+                $name = $value.Trim()
+                if ($name) { $name }
+            }
+        }
+    }
+}
+
+$outputPaths = @($workRoot, $archivePath, $manifestPath, $shaPath)
+if ($Split) {
+    $outputPaths += @($backgroundArchivePath, $loaderArchivePath)
+}
+foreach ($path in $outputPaths) {
     Assert-WithinRepo $path
     if (Test-Path -LiteralPath $path) {
         if (-not $Force) {
@@ -54,15 +75,21 @@ if (($publicNames -join "`n") -ne ($releaseNames -join "`n")) {
 }
 
 $included = @($releaseMods | ForEach-Object {
+    $moduleInfo = Get-Content -LiteralPath (Join-Path $bundleRoot "Mods\$($config.category)\$($_.name)\ModuleInfo.txt")
     [ordered]@{
         name = $_.name
         version = $_.version
-        dependencies = @($_.dependencies | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
-        conflicts = @($_.conflicts | Where-Object { -not [string]::IsNullOrWhiteSpace([string]$_) })
+        dependencies = @(Get-ModuleList $moduleInfo 'Dependence')
+        conflicts = @(Get-ModuleList $moduleInfo 'Conflict')
     }
 })
 
-$files = Get-ChildItem -LiteralPath $bundleRoot -File -Recurse | Sort-Object FullName
+$files = @(Get-ChildItem -LiteralPath $bundleRoot -File -Recurse | Sort-Object FullName | ForEach-Object {
+    [pscustomobject]@{
+        path = $_.FullName.Substring($bundleRoot.Length + 1).Replace('\', '/')
+        file = $_
+    }
+})
 $manifest = [ordered]@{
     schema = 1
     bundleVersion = $Version
@@ -71,47 +98,71 @@ $manifest = [ordered]@{
     mods = $included
     files = @($files | ForEach-Object {
         [ordered]@{
-            path = $_.FullName.Substring($bundleRoot.Length + 1).Replace('\', '/')
-            size = $_.Length
-            sha256 = (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+            path = $_.path
+            size = $_.file.Length
+            sha256 = (Get-FileHash -LiteralPath $_.file.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
         }
     })
 }
 $manifest | ConvertTo-Json -Depth 8 | Set-Content -LiteralPath $manifestPath -Encoding UTF8
 
 Add-Type -AssemblyName System.IO.Compression
-$archiveStream = [IO.File]::Open($archivePath, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
-try {
-    $archive = [IO.Compression.ZipArchive]::new(
-        $archiveStream,
-        [IO.Compression.ZipArchiveMode]::Create,
-        $false,
-        [Text.Encoding]::UTF8)
+function Write-ReleaseArchive([string]$Path, [object[]]$Entries) {
+    $archiveStream = [IO.File]::Open($Path, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::None)
     try {
-        # Keep archives reproducible while avoiding the DOS/ZIP epoch that
-        # some extractors display as 1899 or 1980.
-        $fixedTimestamp = [DateTimeOffset]::new(2026, 9, 23, 0, 0, 0, [TimeSpan]::Zero)
-        foreach ($file in $files) {
-            $relativePath = $file.FullName.Substring($bundleRoot.Length + 1).Replace('\', '/')
-            $entry = $archive.CreateEntry($relativePath, [IO.Compression.CompressionLevel]::Optimal)
-            $entry.LastWriteTime = $fixedTimestamp
-            $inputStream = $file.OpenRead()
-            $outputStream = $entry.Open()
-            try {
-                $inputStream.CopyTo($outputStream)
+        $archive = [IO.Compression.ZipArchive]::new(
+            $archiveStream,
+            [IO.Compression.ZipArchiveMode]::Create,
+            $false,
+            [Text.Encoding]::UTF8)
+        try {
+            # Keep archives reproducible while avoiding the DOS/ZIP epoch that
+            # some extractors display as 1899 or 1980.
+            $fixedTimestamp = [DateTimeOffset]::new(2026, 9, 23, 0, 0, 0, [TimeSpan]::Zero)
+            foreach ($item in $Entries) {
+                $entry = $archive.CreateEntry($item.path, [IO.Compression.CompressionLevel]::Optimal)
+                $entry.LastWriteTime = $fixedTimestamp
+                $inputStream = $item.file.OpenRead()
+                try {
+                    $outputStream = $entry.Open()
+                    try {
+                        $inputStream.CopyTo($outputStream)
+                    }
+                    finally {
+                        $outputStream.Dispose()
+                    }
+                }
+                finally {
+                    $inputStream.Dispose()
+                }
             }
-            finally {
-                $outputStream.Dispose()
-                $inputStream.Dispose()
-            }
+        }
+        finally {
+            $archive.Dispose()
         }
     }
     finally {
-        $archive.Dispose()
+        $archiveStream.Dispose()
     }
 }
-finally {
-    $archiveStream.Dispose()
+
+$archivePaths = @($archivePath)
+if ($Split) {
+    $backgroundPrefix = "Mods/$($config.category)/XenoBG/*"
+    $backgroundFiles = @($files | Where-Object path -Like $backgroundPrefix)
+    $modFiles = @($files | Where-Object { $_.path -like 'Mods/*' -or $_.path -in @('README.md', 'LICENSE') })
+    $mainFiles = @($modFiles | Where-Object path -NotLike $backgroundPrefix)
+    $loaderFiles = @($files | Where-Object { $_.path -notlike 'Mods/*' -and $_.path -notin @('README.md', 'LICENSE') })
+    if (-not $backgroundFiles -or -not $mainFiles -or -not $loaderFiles) {
+        throw 'Expected files for the main, XenoBG, and native loader archives'
+    }
+    Write-ReleaseArchive $archivePath $mainFiles
+    Write-ReleaseArchive $backgroundArchivePath $backgroundFiles
+    Write-ReleaseArchive $loaderArchivePath $loaderFiles
+    $archivePaths += @($backgroundArchivePath, $loaderArchivePath)
+}
+else {
+    Write-ReleaseArchive $archivePath $files
 }
 
 $archiveHash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
@@ -127,6 +178,7 @@ if (Test-Path -LiteralPath $workRoot) {
 
 [pscustomobject]@{
     archive = $archivePath
+    archives = $archivePaths
     manifest = $manifestPath
     sha256 = $archiveHash
     mods = $included.Count

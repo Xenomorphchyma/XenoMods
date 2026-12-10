@@ -26,6 +26,7 @@
 
 #include "music_logic.h"
 #include "music_scan.h"
+#include "solar_music_interop.h"
 #include "xeno_plugin_api.h"
 
 #pragma comment(lib, "oleaut32.lib")
@@ -34,7 +35,7 @@
 namespace
 {
     const wchar_t* kPluginId = L"XenoMusicFlow";
-    const wchar_t* kPluginVersion = L"1.0.0";
+    const wchar_t* kPluginVersion = L"1.0.2";
     const wchar_t* kDefaultImmediate =
         L"Battle;Robot;ArcadeBattle;Base;Win;Loss;Song;QuestSoundtrack*;"
         L"Intro;Introduction;Outro;Logo;1C;Begin;Record;Hyper*;MusicOff";
@@ -71,6 +72,10 @@ namespace
     uintptr_t g_stopTrampoline = 0;
     uintptr_t g_rampTrampoline = 0;
     uintptr_t g_fadeTrampoline = 0;
+    // Solar with the music API: its PlayCategory hook calls our filter, and a
+    // held request is replayed through Solar; PlayCategory is not patched.
+    SolarMusicApiV1 g_solarMusic;
+    bool g_solarFilter = false;
 
     // Main-thread state, set from the PlayCategory hook and the timer.
     unsigned char* volatile g_manager = nullptr;
@@ -180,9 +185,33 @@ namespace
         }
     }
 
+    // Direct delayed replay starts with a fresh stack frame. In Solar mode
+    // g_playTrampoline resumes at +5, after the five displaced prologue bytes.
+    __declspec(naked) void PlayOriginalWithFrame()
+    {
+        __asm {
+            push ebp
+            mov ebp, esp
+            xor ecx, ecx
+            jmp dword ptr [g_playTrampoline]
+        }
+    }
+
     bool CallOriginalPlayCategory(unsigned char* manager, BSTR category)
     {
-        uintptr_t routine = g_playTrampoline;
+        if (g_solarFilter)
+        {
+            __try
+            {
+                return g_solarMusic.playOriginal(manager, category) == 0;
+            }
+            __except (EXCEPTION_EXECUTE_HANDLER)
+            {
+                return false;
+            }
+        }
+        uintptr_t routine = g_points.playHasFrame
+            ? reinterpret_cast<uintptr_t>(&PlayOriginalWithFrame) : g_playTrampoline;
         __try
         {
             __asm {
@@ -491,6 +520,27 @@ namespace
         }
     }
 
+    // Solar's original trampoline has already executed the prologue. Its
+    // category substitution is now in EDX. If deferred, unwind that frame
+    // before returning to Solar, which still owns/finalizes its WideString.
+    __declspec(naked) void PlayCategoryBodyStub()
+    {
+        __asm {
+            pushad
+            push dword ptr [esp+14h]
+            push dword ptr [esp+20h]
+            call OnPlayCategory
+            test eax, eax
+            popad
+            jz skip_original
+            jmp dword ptr [g_playTrampoline]
+        skip_original:
+            mov esp, ebp
+            pop ebp
+            ret
+        }
+    }
+
     __declspec(naked) void StopImmediatelyStub()
     {
         __asm {
@@ -556,6 +606,62 @@ namespace
         DWORD ignored = 0;
         VirtualProtect(address, length, oldProtect, &ignored);
         return true;
+    }
+
+    void RestoreHook(unsigned char* address, size_t length, uintptr_t& trampoline)
+    {
+        if (!trampoline) return;
+        DWORD oldProtect = 0;
+        if (!VirtualProtect(address, length, PAGE_EXECUTE_READWRITE, &oldProtect))
+        {
+            Log(L"rollback=failed reason=VirtualProtect");
+            return;
+        }
+        std::memcpy(address, reinterpret_cast<const void*>(trampoline), length);
+        FlushInstructionCache(GetCurrentProcess(), address, length);
+        DWORD ignored = 0;
+        VirtualProtect(address, length, oldProtect, &ignored);
+        VirtualFree(reinterpret_cast<void*>(trampoline), 0, MEM_RELEASE);
+        trampoline = 0;
+    }
+
+    // Solar's PlayCategory hook asks this with the category it resolved.
+    int __cdecl SolarPlayFilter(void* manager, const wchar_t* category, void*)
+    {
+        return OnPlayCategory(static_cast<unsigned char*>(manager), category) ? 1 : 0;
+    }
+
+    bool InstallSolarFilter(std::wstring& error)
+    {
+        const int result = g_solarMusic.setFilter("XenoMusicFlow", &SolarPlayFilter, nullptr);
+        if (result != 0)
+        {
+            error = L"Solar music filter refused result=" + std::to_wstring(result);
+            return false;
+        }
+        g_solarFilter = true;
+        return true;
+    }
+
+    bool InstallMusicHooks(const xmf::SolHookApiV1* solHook, std::wstring& error)
+    {
+        // Register the Solar bridge last. A rejected registration then rolls
+        // back every local patch; no sampler/timer has been started yet.
+        const bool installed =
+            InstallHook(g_points.volumeRamp, g_points.rampLength, &VolumeRampStub, g_rampTrampoline, error) &&
+            InstallHook(g_points.stopImmediately, g_points.stopLength, &StopImmediatelyStub, g_stopTrampoline, error) &&
+            InstallHook(g_points.requestFadeOut, g_points.fadeLength, &RequestFadeOutStub, g_fadeTrampoline, error) &&
+            (g_solarMusic.setFilter ? InstallSolarFilter(error)
+                : g_points.playHasFrame
+                ? xmf::InstallSolHookMusic(solHook, g_points.playHook, &PlayCategoryBodyStub, g_playTrampoline, error)
+                : InstallHook(g_points.playHook, g_points.playLength, &PlayCategoryStub, g_playTrampoline, error));
+        if (!installed)
+        {
+            RestoreHook(g_points.requestFadeOut, g_points.fadeLength, g_fadeTrampoline);
+            RestoreHook(g_points.stopImmediately, g_points.stopLength, g_stopTrampoline);
+            RestoreHook(g_points.volumeRamp, g_points.rampLength, g_rampTrampoline);
+        }
+        return installed;
     }
 
     struct StreamSample
@@ -658,7 +764,7 @@ extern "C" BOOL WINAPI XenoPlugin_Query(XenoPluginInfoV1* info)
 extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
 {
     if (!host || host->size < XENO_PLUGIN_HOST_V1_BASE_SIZE ||
-        host->apiVersion < XENO_NATIVE_HOST_API_V1)
+        host->apiVersion < XENO_NATIVE_HOST_API_V1 || !host->gameModule)
     {
         return 1;
     }
@@ -670,20 +776,26 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
     g_settings.immediatePatterns = xmf::SplitPatterns(immediate);
 
     std::wstring error;
-    if (!xmf::FindMusicPoints(reinterpret_cast<unsigned char*>(host->gameModule), g_points, error))
+    const auto* solHook = xmf::FindSolHookApi(host);
+    if (!xmf::FindMusicPoints(reinterpret_cast<unsigned char*>(host->gameModule), g_points, error, solHook))
     {
         Log(L"runtime=blocked reason=" + error);
         return 2;
     }
+    // A SolEngine that owns PlayCategory and exports the music API takes our
+    // filter; an older one gets the SolHook body bridge.
+    if (g_points.playHasFrame) g_solarMusic = FindSolarMusicApi();
     // Hook the ramp first: until PlayCategory is hooked it never sees a crossfade.
-    if (!InstallHook(g_points.volumeRamp, g_points.rampLength, &VolumeRampStub, g_rampTrampoline, error) ||
-        !InstallHook(g_points.stopImmediately, g_points.stopLength, &StopImmediatelyStub, g_stopTrampoline, error) ||
-        !InstallHook(g_points.requestFadeOut, g_points.fadeLength, &RequestFadeOutStub, g_fadeTrampoline, error) ||
-        !InstallHook(g_points.playCategory, g_points.playLength, &PlayCategoryStub, g_playTrampoline, error))
+    if (!InstallMusicHooks(solHook, error))
     {
         Log(L"runtime=failed reason=" + error);
         return 3;
     }
+    Log(g_solarFilter
+        ? L"bridge=SolEngineApi music_filter=registered entry=preserved"
+        : g_points.playHasFrame
+        ? L"bridge=SolHook owner=SolEngine category=after_solar entry=preserved"
+        : L"bridge=none mode=standalone");
     HANDLE thread = CreateThread(nullptr, 0, SamplerThread, nullptr, 0, nullptr);
     if (thread) CloseHandle(thread);
     size_t takeoffs = 0;

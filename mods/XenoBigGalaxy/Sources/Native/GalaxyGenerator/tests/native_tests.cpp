@@ -349,10 +349,10 @@ namespace
         info.size = sizeof(info);
         Require(XenoPlugin_Query(&info) != FALSE, "full plugin query failed");
         Require(
-            info.exclusiveCapabilities == 0,
+            info.exclusiveCapabilities == XENO_PLUGIN_CAP_GALAXY_GENERATOR_STAGES,
             "galaxy plugin must not claim an order-dependent exclusive capability");
         Require(wcscmp(info.id, L"XenoGalaxyGenerator") == 0, "plugin id mismatch");
-        Require(wcscmp(info.version, L"1.6.0") == 0, "plugin version mismatch");
+        Require(wcscmp(info.version, L"1.6.4") == 0, "plugin version mismatch");
 
         OldPluginInfoV1 oldInfo = {};
         oldInfo.size = sizeof(oldInfo);

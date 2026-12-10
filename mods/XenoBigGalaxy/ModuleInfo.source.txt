@@ -1,6 +1,6 @@
 Name=XenoBigGalaxy
 Author=Xenomorphchyma, Huk
-Conflict=AMod_MapMarker
+Conflict=AMod_MapMarker,SolBigGalaxy,SolCustomGalaxy,SolFastGen
 Dependence=
 Priority=7
 Languages=Rus,Eng

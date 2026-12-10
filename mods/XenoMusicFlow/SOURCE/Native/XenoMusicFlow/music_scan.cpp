@@ -283,7 +283,8 @@ namespace xmf
         }
     }
 
-    bool FindMusicPoints(unsigned char* imageBase, MusicPoints& points, std::wstring& error)
+    bool FindMusicPoints(unsigned char* imageBase, MusicPoints& points, std::wstring& error,
+        const SolHookApiV1* solHook)
     {
         points = {};
         const auto ranges = ExecutableRanges(imageBase, error);
@@ -294,7 +295,28 @@ namespace xmf
         }
         for (const auto& profile : kProfiles)
         {
-            const auto plays = FindAll(ranges, profile.play);
+            auto plays = FindAll(ranges, profile.play);
+            bool solar = false;
+            if (plays.empty() && solHook)
+            {
+                // Solar replaces exactly the first five bytes. Validate the
+                // remaining full signature, the resolved symbol and its owner.
+                // Never infer compatibility merely from an E9 at some address.
+                const Signature tail = { profile.play.bytes + 5, profile.play.length - 5 };
+                for (auto* body : FindAll(ranges, tail))
+                {
+                    for (const auto& range : ranges)
+                    {
+                        if (body >= range.begin + 5 && body < range.begin + range.size &&
+                            SolEngineOwnsMusic(solHook, body - 5))
+                        {
+                            plays.push_back(body - 5);
+                            break;
+                        }
+                    }
+                }
+                solar = !plays.empty();
+            }
             if (plays.empty()) continue;
             const auto stops = FindAll(ranges, profile.stop);
             const auto ramps = FindAll(ranges, profile.ramp);
@@ -309,6 +331,8 @@ namespace xmf
                 return false;
             }
             points.playCategory = plays[0];
+            points.playHook = plays[0] + (solar ? 5 : 0);
+            points.playHasFrame = solar;
             points.stopImmediately = stops[0];
             points.volumeRamp = ramps[0];
             points.requestFadeOut = fades[0];
@@ -316,7 +340,7 @@ namespace xmf
             points.fadeLength = profile.fadeLength;
             points.getFileName = CallTarget(plays[0] + profile.getFileNameCall);
             points.chooseMusicFile = CallTarget(plays[0] + profile.chooseCall);
-            points.playLength = profile.playLength;
+            points.playLength = solar ? 5 : profile.playLength;
             points.stopLength = profile.stopLength;
             points.rampLength = profile.rampLength;
             points.profile = profile.name;

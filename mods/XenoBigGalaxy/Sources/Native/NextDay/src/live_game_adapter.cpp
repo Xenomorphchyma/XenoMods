@@ -266,8 +266,11 @@ namespace xnd
         {
             return false;
         }
+        // Redux and Universe extend TStar by four bytes. Its ID, ship list,
+        // and inactive-day counter still use the same offsets as the old layout.
         if (!ValidateClassSize(layout.galaxyClass, 0x1DC, L"TGalaxy", error) ||
-            !ValidateClassSize(layout.starClass, 0x114, L"TStar", error) ||
+            (layout.starClass.instanceSize != 0x118 &&
+             !ValidateClassSize(layout.starClass, 0x114, L"TStar", error)) ||
             !ValidateClassSize(layout.shipClass, 0x4D0, L"TShip", error) ||
             !ValidateClassSize(layout.dominatorClass, 0x4DC, L"TKling", error))
         {
