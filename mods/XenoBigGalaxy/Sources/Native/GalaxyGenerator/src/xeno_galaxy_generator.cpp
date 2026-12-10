@@ -1121,9 +1121,9 @@ namespace
         XggFullGeneratorV1 callback,
         void* userData)
     {
-        if (!callback || !g_points.fullGenerator || g_points.fullGeneratorForeign)
+        if (!callback || !g_points.fullGenerator || g_points.solarGeneratorEntry)
         {
-            if (g_points.fullGeneratorForeign)
+            if (g_points.solarGeneratorEntry)
             {
                 Log(L"external_full_generator=refused reason=SolEngine owns entry");
             }
@@ -1197,21 +1197,17 @@ extern "C" BOOL WINAPI XenoPlugin_Query(XenoPluginInfoV1* info)
     }
     info->requiredHostApi = XENO_NATIVE_HOST_API_V1;
     lstrcpynW(info->id, kPluginId, static_cast<int>(_countof(info->id)));
-    lstrcpynW(info->version, L"1.6.0", static_cast<int>(_countof(info->version)));
+    lstrcpynW(info->version, L"1.6.4", static_cast<int>(_countof(info->version)));
     lstrcpynW(
         info->description,
         L"Data-driven and externally replaceable SRHD galaxy generator",
         static_cast<int>(_countof(info->description)));
     if (info->size >= sizeof(XenoPluginInfoV1))
     {
-        // SolEngine owns the single top-level generator detour when it is
-        // present, then passes through to the original entry.  BigGalaxy's
-        // Query is called while plugins are discovered one by one.  Do not
-        // inspect neighbouring DLLs here: the result would depend on ModCFG
-        // order.  Runtime scan/ownership below is fail-closed and accepts
-        // only a verified SolEngine detour, so this plugin stays non-exclusive
-        // and can coexist with SolEngine in either order.
-        info->exclusiveCapabilities = 0;
+        // SolEngine can own the entry point while XenoBigGalaxy owns the
+        // stages inside the original generator. Either overlaps the loader's
+        // built-in BigGalaxy patches.
+        info->exclusiveCapabilities = XENO_PLUGIN_CAP_GALAXY_GENERATOR_STAGES;
     }
     return TRUE;
 }
@@ -1232,9 +1228,9 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
         Log(L"runtime=failed " + error);
         return 2;
     }
-    if (g_points.fullGeneratorForeign)
+    if (g_points.solarGeneratorEntry)
     {
-        Log(L"bridge=SolEngine foreign_generator=accepted stages_only=true");
+        Log(L"bridge=SolEngine foreign_generator=verified native_selection=pending");
     }
     Log(std::wstring(L"runtime_profile=") + g_points.profile +
         L" frame_self=" + std::to_wstring(g_points.frameSelf) +
@@ -1266,6 +1262,19 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
         Log(L"runtime=failed " + error);
         return 3;
     }
+    if (!xgg::InstallSolGeneratorBridge(host, g_points, error))
+    {
+        RestoreHook(g_runtimeBaseSchedulerHook);
+        RestoreHook(g_geometryHook);
+        for (size_t index = g_runtimeHooks.size(); index > 0; --index)
+            RestoreHook(g_runtimeHooks[index - 1]);
+        Log(L"runtime=failed " + error);
+        return 4;
+    }
+    if (g_points.solarGeneratorEntry)
+        Log(g_points.solarNativeRequest
+            ? L"bridge=SolEngineApi generator=XenoBigGalaxy protocol=RequireNativeGalaxyV1"
+            : L"bridge=SolHook generator=XenoBigGalaxy solar_provider=bypassed entry=preserved");
     Log(L"initial_base_scaling=disabled reason=runtime_safety");
     std::wostringstream throttle;
     throttle << L"runtime_base_throttle="
@@ -1273,7 +1282,7 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
              << L" reference_stars=" << g_runtimeBaseThrottleSettings.referenceStars
              << L" first_day=" << g_runtimeBaseThrottleSettings.firstGameplayDay;
     Log(throttle.str());
-    Log(L"runtime=installed version=1.6.0");
+    Log(L"runtime=installed version=1.6.4");
     return 0;
 }
 
@@ -1285,7 +1294,7 @@ extern "C" BOOL WINAPI XenoGalaxyGenerator_GetApi(XggApiTableV1* api)
     }
     api->version = XGG_API_V1;
     api->gameModule = g_gameModule;
-    api->originalFullGenerator = g_points.fullGeneratorForeign
+    api->originalFullGenerator = g_points.solarGeneratorEntry
         ? nullptr
         : g_points.fullGenerator;
     api->registerSectorSelector = &RegisterSectorSelector;

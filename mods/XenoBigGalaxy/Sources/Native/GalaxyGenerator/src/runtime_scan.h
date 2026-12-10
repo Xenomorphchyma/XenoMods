@@ -31,6 +31,10 @@ namespace xgg
         unsigned char* geometryOriginalTarget = nullptr;
         unsigned char* fullGenerator = nullptr;
         bool fullGeneratorForeign = false;
+        unsigned char* solarGeneratorEntry = nullptr;
+        void* solarNativeRequest = nullptr; // optional public SolEngine interop V1
+        unsigned char* solarChoiceCall = nullptr;
+        void* solarChoiceTarget = nullptr;
         void*** configRootSlot = nullptr;
         int** mapWidthSlot = nullptr;
         int** mapHeightSlot = nullptr;
@@ -54,4 +58,7 @@ namespace xgg
         void* imageBase,
         RuntimeBaseSchedulerPoint& point,
         std::wstring& error);
+
+    bool InstallSolGeneratorBridge(const XenoPluginHostV1* host,
+        const RuntimePoints& points, std::wstring& error);
 }

@@ -6,6 +6,7 @@
 #include <cstdint>
 #include <string>
 #include <vector>
+#include "music_sol_hook.h"
 
 namespace xmf
 {
@@ -26,6 +27,8 @@ namespace xmf
     struct MusicPoints
     {
         unsigned char* playCategory = nullptr;   // TMusicControl.PlayCategory
+        unsigned char* playHook = nullptr;       // entry, or +5 after Solar's relocated prologue
+        bool playHasFrame = false;              // Solar already ran push ebp/mov ebp,esp/xor ecx,ecx
         unsigned char* stopImmediately = nullptr; // TMusicControl.StopImmediately
         unsigned char* volumeRamp = nullptr;     // TSoundBuffer.StartVolumeRamp
         unsigned char* requestFadeOut = nullptr; // TMusicControl.RequestFadeOut
@@ -42,7 +45,8 @@ namespace xmf
         const wchar_t* profile = L"";
     };
 
-    bool FindMusicPoints(unsigned char* imageBase, MusicPoints& points, std::wstring& error);
+    bool FindMusicPoints(unsigned char* imageBase, MusicPoints& points, std::wstring& error,
+        const SolHookApiV1* solHook = nullptr);
 
     // Maps an executable file without running it and scans it the same way.
     bool ProbeExecutableFile(const wchar_t* path, MusicPoints& points, std::wstring& error);

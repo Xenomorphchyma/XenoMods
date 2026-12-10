@@ -3,7 +3,7 @@
   "category": "XenoMods",
   "loader": {
     "name": "XenoNativeLoader",
-    "version": "0.8.2",
+    "version": "0.8.3",
     "package": "runtime/XenoNativeLoader/package",
     "bundledPlugins": [
       {
@@ -36,10 +36,7 @@
     {
       "name": "XenoBG",
       "version": "snapshot-2026-09-01",
-      "includeInArchive": true,
-      "conflicts": [
-        "KlaxonsBG"
-      ]
+      "includeInArchive": true
     },
     {
       "name": "XenoCoalitionBG",
@@ -54,28 +51,17 @@
     {
       "name": "XenoRangers",
       "version": "snapshot-2026-08-25",
-      "includeInArchive": true,
-      "conflicts": [
-        "XenoRangersOriginalBalance",
-        "ZelRangers"
-      ]
+      "includeInArchive": true
     },
     {
       "name": "XenoRangersOriginalBalance",
       "version": "snapshot-2026-08-25",
-      "includeInArchive": true,
-      "conflicts": [
-        "XenoRangers",
-        "ZelRangers"
-      ]
+      "includeInArchive": true
     },
     {
       "name": "XenoCoalitionSupplyLines",
       "version": "1.0.83",
-      "includeInArchive": true,
-      "dependencies": [
-        "UtilityFunctionsPack"
-      ]
+      "includeInArchive": true
     },
     {
       "name": "XenoDomRangers",
@@ -89,7 +75,7 @@
     },
     {
       "name": "XenoMusicFlow",
-      "version": "1.0.0",
+      "version": "1.0.2",
       "includeInArchive": true
     },
     {

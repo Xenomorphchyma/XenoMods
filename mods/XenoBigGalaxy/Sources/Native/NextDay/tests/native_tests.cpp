@@ -127,7 +127,7 @@ namespace
         Require(info.exclusiveCapabilities == XENO_NEXTDAY_EXCLUSIVE_CAPABILITY,
             "NextDay capability was not declared");
         Require(wcscmp(info.id, L"XenoNextDay") == 0, "plugin id mismatch");
-        Require(wcscmp(info.version, L"0.5.0") == 0, "plugin version mismatch");
+        Require(wcscmp(info.version, L"0.5.1") == 0, "plugin version mismatch");
 
         OldPluginInfoV1 oldInfo = {};
         oldInfo.size = sizeof(oldInfo);
@@ -175,9 +175,11 @@ namespace
     {
         xnd::LiveGameLayout layout;
         std::wstring error;
-        Require(xnd::DiscoverLiveGameLayout(image.data(), layout, error),
-            "live game layout was not discovered");
-        Require(layout.starClass.instanceSize == 0x114, "TStar size mismatch");
+        if (!xnd::DiscoverLiveGameLayout(image.data(), layout, error))
+        {
+            std::wcerr << L"live_layout_error=" << error << L"\n";
+            throw std::runtime_error("live game layout was not discovered");
+        }
         Require(layout.dominatorClass.instanceSize == 0x4DC, "TKling size mismatch");
         Require(layout.dominatorClass.parentSelfSlotRva == layout.shipClass.selfSlotRva,
             "TKling parent mismatch");

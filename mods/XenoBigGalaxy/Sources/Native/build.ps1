@@ -115,6 +115,21 @@ try {
         }
     }
     $generatorDll = Join-Path $generatorBuild "XenoGalaxyGenerator.XenoPlugin.dll"
+    $bridgeTestExe = Join-Path $generatorBuild "XenoGalaxyGeneratorSolHookTests.exe"
+    # This test includes runtime_scan.cpp with synthetic module/export lookup.
+    # No Solar DLL or game code is loaded/executed.
+    Invoke-Compiler ($generatorCommon + @(
+        (Join-Path $generatorTests "sol_hook_bridge_tests.cpp"),
+        (Join-Path $generatorSource "generator_plan.cpp"),
+        (Join-Path $generatorSource "hex_sector_layout.cpp"),
+        (Join-Path $generatorSource "layout_geometry.cpp"),
+        (Join-Path $generatorSource "runtime_base_throttle.cpp"),
+        ("/Fe:" + $bridgeTestExe)
+    ))
+    & $bridgeTestExe @testExecutables
+    if ($LASTEXITCODE -ne 0) {
+        throw "Native galaxy-generator SolHook bridge tests failed."
+    }
     Invoke-Compiler ($generatorCommon + @("/LD") + $generatorSources + @(
         ("/Fe:" + $generatorDll),
         "/link", "/Brepro", ("/DEF:" + (Join-Path $generatorSource "xeno_galaxy_generator.def"))

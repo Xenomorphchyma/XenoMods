@@ -3,6 +3,8 @@
 #include <windows.h>
 
 #include "runtime_scan.h"
+#include "sol_hook_bridge.h"
+#include "sol_generator_gate.h"
 
 #include <cstdint>
 #include <cstring>
@@ -194,6 +196,7 @@ namespace xgg
         using SolHookEnsureInitFn = std::int32_t (__cdecl*)(const XenoPluginHostV1*);
         using SolHookGetApiFn = const SolHookApiBridgeV1* (__cdecl*)();
         using SolHookResolveFn = std::uintptr_t (__cdecl*)(const char*);
+        using SolHookOwnerFn = std::int32_t (__cdecl*)(std::uintptr_t, char*, std::int32_t);
 
         unsigned char* ResolveSolEngineGenerator(
             void* imageBase,
@@ -214,7 +217,7 @@ namespace xgg
             }
             const SolHookApiBridgeV1* api = getApi();
             if (!api || api->version < 1 || api->size < sizeof(SolHookApiBridgeV1) ||
-                !api->resolve)
+                !api->resolve || !api->owner)
             {
                 return nullptr;
             }
@@ -234,36 +237,37 @@ namespace xgg
             {
                 return nullptr;
             }
+            char owner[64] = {};
+            const auto getOwner = reinterpret_cast<SolHookOwnerFn>(api->owner);
+            if (getOwner(address, owner, sizeof(owner)) != 1 ||
+                std::memcmp(owner, "SolEngine", sizeof("SolEngine")) != 0)
+            {
+                return nullptr;
+            }
             return reinterpret_cast<unsigned char*>(address);
         }
 
-        bool IsSolEngineDetour(const unsigned char* address)
+        sol_bridge::ModuleRange LoadedModuleRange(const wchar_t* name)
         {
-            if (!address || address[0] != 0xE9)
+            const HMODULE module = GetModuleHandleW(name);
+            if (!module)
             {
-                return false;
+                return {};
             }
-            const std::int32_t relative = *reinterpret_cast<const std::int32_t*>(address + 1);
-            const auto target = reinterpret_cast<std::uintptr_t>(address + 5) + relative;
-            const HMODULE solEngine = GetModuleHandleW(L"SolEngine.XenoPlugin.dll");
-            if (!solEngine)
-            {
-                return false;
-            }
-            const auto image = reinterpret_cast<const unsigned char*>(solEngine);
+            const auto image = reinterpret_cast<const unsigned char*>(module);
             const auto dos = reinterpret_cast<const IMAGE_DOS_HEADER*>(image);
             if (dos->e_magic != IMAGE_DOS_SIGNATURE)
             {
-                return false;
+                return {};
             }
             const auto nt = reinterpret_cast<const IMAGE_NT_HEADERS32*>(
                 image + dos->e_lfanew);
             if (nt->Signature != IMAGE_NT_SIGNATURE)
             {
-                return false;
+                return {};
             }
             const auto base = reinterpret_cast<std::uintptr_t>(image);
-            return target >= base && target < base + nt->OptionalHeader.SizeOfImage;
+            return { base, nt->OptionalHeader.SizeOfImage };
         }
 
         bool ParseImage(
@@ -531,11 +535,8 @@ namespace xgg
             imageBase, kConfigPattern, _countof(kConfigPattern), error);
         const auto full = FindMatches(
             imageBase, kFullGeneratorPattern, _countof(kFullGeneratorPattern), error);
-        unsigned char* foreignFull = nullptr;
-        if (full.empty())
-        {
-            foreignFull = ResolveSolEngineGenerator(imageBase, host);
-        }
+        unsigned char* solarEntry = ResolveSolEngineGenerator(imageBase, host);
+        unsigned char* foreignFull = full.empty() ? solarEntry : nullptr;
         size_t geometryCallOffset = 0;
         const auto geometry = FindGeometry(imageBase, geometryCallOffset, error);
         const auto dimensions = FindMatches(
@@ -613,6 +614,16 @@ namespace xgg
         points.geometryOriginalTarget = RelativeTarget(points.geometryCall, 5);
         points.fullGenerator = full.size() == 1 ? full[0] : foreignFull;
         points.fullGeneratorForeign = full.empty();
+        points.solarGeneratorEntry = solarEntry;
+        if (solarEntry)
+        {
+            const HMODULE engine = GetModuleHandleW(L"SolEngine.XenoPlugin.dll");
+            const auto request = engine ? GetProcAddress(engine, "SolEngine_RequireNativeGalaxyV1") : nullptr;
+            const auto range = LoadedModuleRange(L"SolEngine.XenoPlugin.dll");
+            if (request && range.Contains(reinterpret_cast<std::uintptr_t>(request)) &&
+                sol_bridge::ReadableExecutable(reinterpret_cast<void*>(request), 1))
+                points.solarNativeRequest = reinterpret_cast<void*>(request);
+        }
 
         const std::uint32_t rootA = *reinterpret_cast<std::uint32_t*>(config[0] + 1);
         const std::uint32_t rootB = *reinterpret_cast<std::uint32_t*>(config[0] + 25);
@@ -632,20 +643,80 @@ namespace xgg
         points.parGet = RelativeTarget(config[0] + 36, 5);
 
         const unsigned char completeExpected[] = { 0xDB, 0x45, starSlot };
-        return rootA == rootB && pathA == pathB && points.configRootSlot &&
+        const bool valid = rootA == rootB && pathA == pathB && points.configRootSlot &&
             points.mapWidthSlot && points.mapHeightSlot &&
             RequireOriginal(points.distributionComplete, completeExpected,
                 sizeof(completeExpected), L"distribution completion", error) &&
             RequireOriginal(points.geometryCall, kGeometryCallOriginal,
                 sizeof(kGeometryCallOriginal), L"geometry call", error) &&
             (points.fullGeneratorForeign
-                ? (IsSolEngineDetour(points.fullGenerator)
+                ? ((points.solarNativeRequest || sol_bridge::IsSolEngineDetour(points.fullGenerator,
+                        LoadedModuleRange(L"SolHook.XenoPlugin.dll"),
+                        LoadedModuleRange(L"SolEngine.XenoPlugin.dll")))
                     ? true
                     : (error = L"unexpected foreign hook at full generator entry", false))
                 : (MatchesAt(points.fullGenerator, kFullGeneratorOriginal,
                         _countof(kFullGeneratorOriginal))
                     ? true
                     : (error = L"unexpected machine code at full generator entry", false)));
+        if (!valid) return false;
+        if (points.solarGeneratorEntry && !points.solarNativeRequest)
+        {
+            const auto gate = sol_bridge::FindGeneratorGate(points.solarGeneratorEntry,
+                LoadedModuleRange(L"SolHook.XenoPlugin.dll"),
+                LoadedModuleRange(L"SolEngine.XenoPlugin.dll"));
+            if (!gate.call)
+            {
+                error = L"unsupported Solar generator dispatch; cannot preserve Xeno layout";
+                return false;
+            }
+            points.solarChoiceCall = gate.call;
+            points.solarChoiceTarget = gate.choice;
+        }
+        return true;
+    }
+
+    bool InstallSolGeneratorBridge(const XenoPluginHostV1* host,
+        const RuntimePoints& points, std::wstring& error)
+    {
+        if (!points.solarGeneratorEntry) return true;
+        if (points.solarNativeRequest)
+        {
+            using NativeRequestFn = int (__cdecl*)(const char*, int);
+            const int result = reinterpret_cast<NativeRequestFn>(points.solarNativeRequest)(
+                "XenoGalaxyGenerator", 1);
+            if (result == 0) return true;
+            error = L"SolEngine native generator API refused result=" + std::to_wstring(result);
+            return false;
+        }
+        const HMODULE module = GetModuleHandleW(L"SolHook.XenoPlugin.dll");
+        const auto getApi = module ? reinterpret_cast<SolHookGetApiFn>(
+            GetProcAddress(module, "SolHook_GetApi")) : nullptr;
+        const auto* api = getApi ? getApi() : nullptr;
+        if (!host || !api || api->version < 1 || api->size < sizeof(SolHookApiBridgeV1) || !api->install ||
+            !points.solarChoiceCall || !points.solarChoiceTarget)
+        {
+            error = L"SolHook generator bridge API unavailable";
+            return false;
+        }
+        sol_bridge::HookSpec spec = {};
+        void* original = nullptr;
+        spec.size = sizeof(spec);
+        spec.name = "XenoBigGalaxy.UseNativeGenerator";
+        spec.owner = "XenoGalaxyGenerator";
+        spec.kind = 2; // GH_KIND_CALLSITE; entry and Guard remain owned by Solar.
+        spec.address = reinterpret_cast<std::uintptr_t>(points.solarChoiceCall);
+        spec.expected = reinterpret_cast<std::uintptr_t>(points.solarChoiceTarget);
+        spec.replacement = reinterpret_cast<void*>(&sol_bridge::UseNativeGenerator);
+        spec.original = &original;
+        using InstallFn = std::int32_t (__cdecl*)(const sol_bridge::HookSpec*);
+        const auto result = reinterpret_cast<InstallFn>(api->install)(&spec);
+        if (result != 0)
+        {
+            error = L"SolHook native generator selection refused result=" + std::to_wstring(result);
+            return false;
+        }
+        return true;
     }
 
     bool DiscoverRuntimeBaseSchedulerPoint(
