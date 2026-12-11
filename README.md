@@ -14,8 +14,9 @@
 
 1. Распакуйте архивы `XenoMods-*.zip` и `XenoNativeLoader-*.zip` в корень игры.
    `dsound.dll`, `XenoCore.dll` и каталог `XenoNative` должны оказаться рядом с
-   `Rangers.exe`, а моды — в `Mods\XenoMods`. Если нужны фоны незаселённых
-   планет, распакуйте туда же отдельный архив `XenoBG-*.zip`.
+   `Rangers.exe`, а моды — в `Mods\XenoMods`. Архив `XenoBackgrounds-*.zip`
+   устанавливается туда же. В нём три мода на фоны, которые можно включать отдельно:
+   `XenoBG`, `XenoCoalitionBG` и `XenoStationsBG`.
 2. До запуска откройте менеджер модов и включите нужные моды.
 3. Запускайте обычный `Rangers.exe` или игру через Steam.
 
