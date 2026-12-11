@@ -12,11 +12,13 @@
 
 ## Установка
 
-1. Распакуйте архивы `XenoMods-*.zip` и `XenoNativeLoader-*.zip` в корень игры.
-   `dsound.dll`, `XenoCore.dll` и каталог `XenoNative` должны оказаться рядом с
-   `Rangers.exe`, а моды — в `Mods\XenoMods`. Архив `XenoBackgrounds-*.zip`
-   тоже распакуйте в корень игры. Моды `XenoBG`, `XenoCoalitionBG` и
-   `XenoStationsBG` из этого архива можно включать отдельно.
+1. Распакуйте `XenoMods-*.zip` в корень игры. В архив уже входят
+   XenoNativeLoader и XenoStable. Файлы `dsound.dll`, `XenoCore.dll` и каталог
+   `XenoNative` должны оказаться рядом с `Rangers.exe`, а моды — в
+   `Mods\XenoMods`. Архив `XenoNativeLoader-*.zip` нужен только для отдельной
+   установки или обновления загрузчика.
+   Если нужны фоны, распакуйте `XenoBackgrounds-*.zip` в корень игры.
+   Моды `XenoBG`, `XenoCoalitionBG` и `XenoStationsBG` можно включать отдельно.
 2. До запуска откройте менеджер модов и включите нужные моды.
 3. Запускайте обычный `Rangers.exe` или игру через Steam.
 
