@@ -23,7 +23,7 @@ $bundleRoot = Join-Path $workRoot ('XenoMods-' + $Version)
 $archivePath = Join-Path $distRoot ('XenoMods-' + $Version + '.zip')
 $manifestPath = Join-Path $distRoot ('XenoMods-' + $Version + '.manifest.json')
 $shaPath = Join-Path $distRoot ('XenoMods-' + $Version + '.sha256')
-$backgroundArchivePath = Join-Path $distRoot ('XenoBG-' + $Version + '.zip')
+$backgroundArchivePath = Join-Path $distRoot ('XenoBackgrounds-' + $Version + '.zip')
 $loaderArchivePath = Join-Path $distRoot ("$($config.loader.name)-$($config.loader.version).zip")
 
 function Assert-WithinRepo([string]$Path) {
@@ -148,13 +148,13 @@ function Write-ReleaseArchive([string]$Path, [object[]]$Entries) {
 
 $archivePaths = @($archivePath)
 if ($Split) {
-    $backgroundPrefix = "Mods/$($config.category)/XenoBG/*"
-    $backgroundFiles = @($files | Where-Object path -Like $backgroundPrefix)
+    $backgroundPattern = '^Mods/' + [regex]::Escape($config.category) + '/(XenoBG|XenoCoalitionBG|XenoStationsBG)/'
+    $backgroundFiles = @($files | Where-Object path -Match $backgroundPattern)
     $modFiles = @($files | Where-Object { $_.path -like 'Mods/*' -or $_.path -in @('README.md', 'LICENSE') })
-    $mainFiles = @($modFiles | Where-Object path -NotLike $backgroundPrefix)
+    $mainFiles = @($modFiles | Where-Object path -NotMatch $backgroundPattern)
     $loaderFiles = @($files | Where-Object { $_.path -notlike 'Mods/*' -and $_.path -notin @('README.md', 'LICENSE') })
     if (-not $backgroundFiles -or -not $mainFiles -or -not $loaderFiles) {
-        throw 'Expected files for the main, XenoBG, and native loader archives'
+        throw 'Expected files for the main, backgrounds, and native loader archives'
     }
     Write-ReleaseArchive $archivePath $mainFiles
     Write-ReleaseArchive $backgroundArchivePath $backgroundFiles
