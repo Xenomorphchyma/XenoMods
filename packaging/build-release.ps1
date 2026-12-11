@@ -150,8 +150,7 @@ $archivePaths = @($archivePath)
 if ($Split) {
     $backgroundPattern = '^Mods/' + [regex]::Escape($config.category) + '/(XenoBG|XenoCoalitionBG|XenoStationsBG)/'
     $backgroundFiles = @($files | Where-Object path -Match $backgroundPattern)
-    $modFiles = @($files | Where-Object { $_.path -like 'Mods/*' -or $_.path -in @('README.md', 'LICENSE') })
-    $mainFiles = @($modFiles | Where-Object path -NotMatch $backgroundPattern)
+    $mainFiles = @($files | Where-Object path -NotMatch $backgroundPattern)
     $loaderFiles = @($files | Where-Object { $_.path -notlike 'Mods/*' -and $_.path -notin @('README.md', 'LICENSE') })
     if (-not $backgroundFiles -or -not $mainFiles -or -not $loaderFiles) {
         throw 'Expected files for the main, backgrounds, and native loader archives'
