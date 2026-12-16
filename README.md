@@ -14,6 +14,7 @@
 ## Установка
 
 Для обычной установки достаточно **первого архива**. Фоны можно добавить позже.
+(Желательно чтобы был установлен Universe)
 
 | Файл | Когда нужен |
 | --- | --- |
@@ -40,8 +41,7 @@
 
 ### Поддерживаемые версии игры
 
-XenoMods работает с 32-битной версией `Rangers.exe` 2.1.2500 из Steam и GOG,
-её вариантами (Rangers Stable, `Rangers1.exe`, BigGalaxy), оптимизированными
+XenoMods работает с 32-битной версией `Rangers.exe` 2.1.2500 из Steam и GOG, оптимизированными
 сборками октября и ноября 2026 года и **сборкой Universe**.
 Поддержка конкретных функций зависит от версии исполняемого файла.
 Если плагин не находит нужный участок кода, подробности можно посмотреть
@@ -51,12 +51,11 @@ XenoMods работает с 32-битной версией `Rangers.exe` 2.1.25
 
 | Мод | Что учесть |
 | --- | --- |
-| `XenoBigGalaxy` | Отключите `AMod_MapMarker`, `SolBigGalaxy`, `SolCustomGalaxy` и `SolFastGen`. Кнопки метки уже встроены. |
-| `XenoCoalitionSupplyLines` | Отдельно установите и включите `UtilityFunctionsPack`. Отключите `XenoCoalitionSupplyLinesEarthTest`. |
-| `XenoDomRangers` | Отключите `XenoDomRangersTest`. |
-| `XenoEquipmentInflation` | Отключите `EvoNoInflation` и `XenoEquipmentInflationCleanup`. |
+| `XenoBigGalaxy` | Конфликтует с `AMod_MapMarker`. Кнопки метки уже встроены. |
+| `XenoCoalitionSupplyLines` | Отдельно установите и включите `UtilityFunctionsPack`. |
+| `XenoEquipmentInflation` | Конфликтует с `EvoNoInflation`. |
 | `XenoRangers` и `XenoRangersOriginalBalance` | Выберите одну из двух редакций или оригинальный `ZelRangers`. Обе редакции XenoRangers рассчитаны на русский язык. |
-| `XenoZeroSignalQuest` | Отключите `BlockTextQ`. |
+| `XenoZeroSignalQuest` | Конфликтует с `BlockTextQ`. |
 | `XenoPBEngineFix` | Исправление действует только при использовании `PBEngine`. |
 | `XenoBG`, `XenoCoalitionBG`, `XenoStationsBG` | Для каждого выбранного мода отключите соответствующий оригинал — `KlaxonsBG`, `KlaxonsCoalitionBG` или `KlaxonsStationsBG`. |
 
@@ -253,7 +252,7 @@ HD на основе графики из КР2:ДП, улучшенной ней
 Требует XenoNativeLoader.
 
 Если в галактике нет пиратских баз, новые специалисты не набираются.
-При наличии SolHook v2 мод использует событие `Chameleon.NpcCheck`.
+При наличии SolHook мод использует событие `Chameleon.NpcCheck`.
 Без SolUtilities мод работает самостоятельно.
 
 ### XenoZeroSignalQuest
@@ -287,7 +286,7 @@ HD на основе графики из КР2:ДП, улучшенной ней
 Бои, ролики, музыка скриптов и главное меню переключаются сразу. Мод
 совместим с `MusicControl`: выбранный плейлист, пауза и следующий трек
 работают как раньше. В версии 1.0.2 поддерживаются музыкальные фильтры
-SolEngine и прежний интерфейс SolHook. Мод работает и с музыкой из других модов.
+SolEngine. Мод работает и с музыкой из других модов.
 
 Требует XenoNativeLoader.
 
