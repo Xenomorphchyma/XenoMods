@@ -176,8 +176,7 @@ HD на основе графики из КР2:ДП, улучшенной ней
 
 ![Карта увеличенной галактики XenoBigGalaxy](docs/images/mods/XenoBigGalaxy/preview.png)
 
-Благодарность Lorki и EnaYzeR, авторам `AModGalaxyLite`, за идею увеличенной
-галактики.
+Авторы — Lorki, EnaYzeR, Huk, Xenomorphchyma.
 
 В комплект входят XenoGalaxyGenerator 1.6.4 и XenoNextDay 0.5.1.
 На поддерживаемых сборках SolEngine может управлять запуском генератора,
