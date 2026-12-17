@@ -51,7 +51,7 @@ XenoMods работает с 32-битной версией `Rangers.exe` 2.1.25
 
 | Мод | Что учесть |
 | --- | --- |
-| `XenoBigGalaxy` | Конфликтует с `AMod_MapMarker`. Кнопки метки уже встроены. |
+| `XenoBigGalaxy` | Конфликтует с `AModGalaxyLite` и `AMod_MapMarker`. Кнопки метки уже встроены. |
 | `XenoCoalitionSupplyLines` | Отдельно установите и включите `UtilityFunctionsPack`. |
 | `XenoEquipmentInflation` | Конфликтует с `EvoNoInflation`. |
 | `XenoRangers` и `XenoRangersOriginalBalance` | Выберите одну из двух редакций или оригинальный `ZelRangers`. Обе редакции XenoRangers рассчитаны на русский язык. |
