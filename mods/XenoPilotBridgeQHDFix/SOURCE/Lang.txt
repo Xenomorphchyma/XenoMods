@@ -1,0 +1,12 @@
+ShipInfo ^{
+    AddInfo ^{
+        CustomInfos ^{
+            PlayerBridgeHV_infos ^{
+                OnActCode ^{
+                    90=if(ScriptItemActionType(t_OnEnteringForm) || ScriptItemActionType(t_OnReEnteringForm)) if(CurrentForm()=='RuinsTalk') if(InterfaceState('RuinsTalk','StarFieldM')==1) InterfaceSize('RuinsTalk','StarFieldM',GetGameOptions('ResolutionX'),GetGameOptions('ResolutionY'));
+                    91=if(ScriptItemActionType(t_OnLeavingForm)) if(CurrentForm()=='RuinsTalk') InterfaceSize('RuinsTalk','StarFieldM',0,0);
+                }
+            }
+        }
+    }
+}

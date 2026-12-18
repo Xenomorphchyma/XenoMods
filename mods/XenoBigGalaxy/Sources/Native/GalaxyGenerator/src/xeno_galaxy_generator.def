@@ -3,3 +3,4 @@ EXPORTS
     XenoPlugin_Query
     XenoPlugin_Initialize
     XenoGalaxyGenerator_GetApi
+    XenoGalaxyGenerator_NewGameV1

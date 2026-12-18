@@ -180,4 +180,45 @@ namespace xgg
         }
         return result;
     }
+
+    bool CanResize(const PlanSettings& settings)
+    {
+        if (settings.starCount < 73 || settings.starCount > 200 ||
+            settings.sectorCount < 20 || settings.sectorCount > 55 ||
+            !settings.preserveVanillaStars || settings.firstCustomSector != 20 ||
+            !settings.explicitAssignments.empty() || settings.mode == DistributionMode::Explicit)
+            return false;
+        // Do not override custom DAT rules or explicitly disabled sectors.
+        return std::all_of(settings.sectors.begin(), settings.sectors.end(), [](const SectorRule& r) {
+            return r.enabled && r.weight == 1 && !r.minimumStars && !r.maximumStars;
+        });
+    }
+
+    bool MakeNewGamePlan(const PlanSettings& defaults, int stars, int sectors, PlanResult& result)
+    {
+        if (!CanResize(defaults) || stars < 73 || stars > defaults.starCount ||
+            sectors < 20 || sectors > defaults.sectorCount || stars - 72 < sectors - 20)
+            return false;
+        auto settings = defaults;
+        settings.starCount = stars;
+        settings.sectorCount = sectors;
+        settings.sectors.resize(sectors);
+        result = BuildPlan(settings);
+        // With few extra sectors, the usual plan would put e.g. 128 stars
+        // into a single sector. Balance the excess without moving story stars.
+        if (stars - 72 > 4 * (sectors - 20))
+        {
+            std::fill(result.sectorLoads.begin(), result.sectorLoads.end(), 0);
+            for (int i = 0; i < stars; ++i)
+            {
+                int& sector = result.starToSector[i];
+                if (i >= 72)
+                    sector = static_cast<int>(std::min_element(result.sectorLoads.begin(),
+                        result.sectorLoads.end()) - result.sectorLoads.begin());
+                ++result.sectorLoads[sector];
+            }
+            result.warning.clear();
+        }
+        return std::all_of(result.sectorLoads.begin(), result.sectorLoads.end(), [](int n) { return n > 0; });
+    }
 }

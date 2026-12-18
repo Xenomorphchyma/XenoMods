@@ -1,5 +1,6 @@
 dist/
 .category-audit/
+**/.srhd-project-build-*/
 **/.srhd-build/
 **/.srhd-cache/
 **/.build/
@@ -11,3 +12,4 @@ dist/
 *.obj
 *.lib
 *.exp
+srhd-modkit.local.toml

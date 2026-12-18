@@ -39,6 +39,9 @@ namespace xgg
         std::wstring warning;
     };
 
+    // Limits are those of the stock BigGalaxy name tables and build script.
+    bool CanResize(const PlanSettings& settings);
+    bool MakeNewGamePlan(const PlanSettings& defaults, int stars, int sectors, PlanResult& result);
     int VanillaSectorForStar(int starIndex, int sectorCount);
     PlanResult BuildPlan(const PlanSettings& settings);
 }

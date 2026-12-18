@@ -75,6 +75,37 @@ namespace
         return image;
     }
 
+    void TestSizes()
+    {
+        xgg::PlanSettings defaults;
+        defaults.starCount=200;
+        defaults.sectorCount=55;
+        defaults.sectors.resize(55);
+        xgg::PlanResult result;
+        for (int stars=73;stars<=200;++stars) for (int sectors=20;sectors<=55;++sectors)
+        {
+            bool ok=xgg::MakeNewGamePlan(defaults,stars,sectors,result);
+            Require(ok==(stars-72>=sectors-20),"size validation");
+            if (!ok) continue;
+            Require(int(result.starToSector.size())==stars && int(result.sectorLoads.size())==sectors,"size");
+            std::vector<int> loads(sectors);
+            for(int i=0;i<stars;++i)
+            {
+                int s=result.starToSector[i];
+                Require(s>=0 && s<sectors,"invalid sector");
+                if(i<72) Require(s==xgg::VanillaSectorForStar(i,sectors),"story");
+                ++loads[s];
+            }
+            Require(loads==result.sectorLoads && *std::min_element(loads.begin(),loads.end())>0,"empty");
+            Require(*std::max_element(loads.begin(),loads.end())<=10,"overloaded");
+        }
+        Require(result.starToSector==xgg::BuildPlan(defaults).starToSector,"default changed");
+        Require(!xgg::MakeNewGamePlan(defaults,201,55,result),"star table");
+        Require(!xgg::MakeNewGamePlan(defaults,200,56,result),"sector table");
+        defaults.sectors[22].enabled=false;
+        Require(!xgg::MakeNewGamePlan(defaults,150,30,result),"custom DAT");
+    }
+
     void TestPlan()
     {
         xgg::PlanSettings settings;
@@ -352,7 +383,7 @@ namespace
             info.exclusiveCapabilities == XENO_PLUGIN_CAP_GALAXY_GENERATOR_STAGES,
             "galaxy plugin must not claim an order-dependent exclusive capability");
         Require(wcscmp(info.id, L"XenoGalaxyGenerator") == 0, "plugin id mismatch");
-        Require(wcscmp(info.version, L"1.6.4") == 0, "plugin version mismatch");
+        Require(wcscmp(info.version, L"1.6.5") == 0, "plugin version mismatch");
 
         OldPluginInfoV1 oldInfo = {};
         oldInfo.size = sizeof(oldInfo);
@@ -423,6 +454,7 @@ int wmain(int argc, wchar_t** argv)
 {
     try
     {
+        TestSizes();
         TestPlan();
         std::cout << "plan_tests=ok\n";
         TestHexLayout();

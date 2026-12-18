@@ -1,0 +1,16 @@
+Bm ^{
+    FormRuins ^{
+        2CBRCAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanel.gi
+        2CBRHAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanelHangar.gi
+        2CBRUAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ScreenPanelInterference.gi
+        2DBISAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2DestroyerBridgeAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2BridgeDestroyerAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2OtherFormBridgeDestroyerHangarAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2OtherFormBridgeDestroyerPlanetNoneAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2OtherFormBridgeDestroyerSpaceAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\DestroyerBridgeCustom.gi
+        2OtherFormBridgeHangarAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanelHangar.gi
+        2OtherFormBridgePlanetNoneAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ScreenPanelInterference.gi
+        2OtherFormBridgeSpaceAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanel.gi
+    }
+}

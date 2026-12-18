@@ -1,0 +1,19 @@
+schema = "srhd-modkit-project-v1"
+name = "XenoModTabs"
+mod_root = "."
+prefix = "XenoMods/XenoModTabs"
+default_variant = "release"
+build_root = ".srhd-build"
+cache_root = ".srhd-cache"
+
+[variants.release]
+
+[[external_builds]]
+id = "build"
+kind = "xeno-native-plugin"
+project = "SOURCE/Native/build.ps1"
+mode = "prebuilt"
+outputs = ["Native/XenoModTabs.XenoPlugin.dll"]
+
+[targets.game]
+prefix = "XenoMods/XenoModTabs"

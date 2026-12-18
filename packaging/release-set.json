@@ -3,7 +3,7 @@
   "category": "XenoMods",
   "loader": {
     "name": "XenoNativeLoader",
-    "version": "0.8.3",
+    "version": "0.8.4",
     "package": "runtime/XenoNativeLoader/package",
     "bundledPlugins": [
       {
@@ -16,6 +16,11 @@
     {
       "name": "XenoBigGalaxy",
       "version": "0.11.0",
+      "includeInArchive": true
+    },
+    {
+      "name": "XenoModTabs",
+      "version": "1.1.0",
       "includeInArchive": true
     },
     {
@@ -70,6 +75,11 @@
     },
     {
       "name": "XenoPBEngineFix",
+      "version": "1.0.0",
+      "includeInArchive": true
+    },
+    {
+      "name": "XenoPilotBridgeQHDFix",
       "version": "1.0.0",
       "includeInArchive": true
     },

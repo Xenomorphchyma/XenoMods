@@ -1,0 +1,6 @@
+LIBRARY "XenoModTabs.XenoPlugin.dll"
+EXPORTS
+    XenoPlugin_Query=_XenoPlugin_Query@4
+    XenoPlugin_Initialize=_XenoPlugin_Initialize@4
+    XenoModTabs_ConnectV1=_XenoModTabs_ConnectV1@12
+    XenoModTabs_PreviewV1=_XenoModTabs_PreviewV1@8

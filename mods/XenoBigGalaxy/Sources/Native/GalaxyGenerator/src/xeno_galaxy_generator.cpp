@@ -541,7 +541,7 @@ namespace
         }
     }
 
-    bool TryReadGalaxyDay(void* galaxy, int& day)
+    bool TryReadGalaxyState(void* galaxy, int& day, int& stars)
     {
         __try
         {
@@ -551,6 +551,14 @@ namespace
             }
             day = *reinterpret_cast<int*>(
                 static_cast<unsigned char*>(galaxy) + 0x4C);
+            // Save loading rebuilds the star list independently of the DAT
+            // defaults used in the constructor. Use the live count for bases.
+            auto list = *reinterpret_cast<unsigned char**>(static_cast<unsigned char*>(galaxy) + 0x2C);
+            if (list)
+            {
+                int count = *reinterpret_cast<int*>(list + 8);
+                if (count >= 73 && count <= 4096) stars = count;
+            }
             return day >= 0 && day < 1000000;
         }
         __except (EXCEPTION_EXECUTE_HANDLER)
@@ -562,13 +570,14 @@ namespace
     BOOL WINAPI EvaluateRuntimeBaseScheduler(void* galaxy)
     {
         int day = -1;
-        if (!TryReadGalaxyDay(galaxy, day))
+        int stars = g_starCount;
+        if (!TryReadGalaxyState(galaxy, day, stars))
         {
             return TRUE;
         }
         return xgg::ShouldRunRuntimeBaseScheduler(
             day,
-            g_starCount,
+            stars,
             g_runtimeBaseThrottleSettings) ? TRUE : FALSE;
     }
 
@@ -1189,6 +1198,42 @@ extern "C" int __stdcall XggDecideLayoutRetry(void* galaxy, int attempts)
     }
 }
 
+// Optional interface used by the loader only for a freshly created, empty
+// galaxy. A null galaxy queries the installed DAT limits. No global DAT writes.
+extern "C" BOOL WINAPI XenoGalaxyGenerator_NewGameV1(void* galaxy, int* stars, int* sectors)
+{
+    if (!stars || !sectors || g_sectorSelector || g_fullGenerator) return FALSE;
+    try
+    {
+        void* root = ResolveConfigRoot();
+        if (!root) return FALSE;
+        const auto defaults = LoadPlanSettings(root);
+        if (!xgg::CanResize(defaults)) return FALSE;
+        if (!galaxy)
+        {
+            *stars = defaults.starCount;
+            *sectors = defaults.sectorCount;
+            return TRUE;
+        }
+        auto base = static_cast<unsigned char*>(galaxy);
+        auto list = *reinterpret_cast<unsigned char**>(base + 0x2C);
+        auto& count = *reinterpret_cast<int*>(base + 0x160);
+        if (!list || *reinterpret_cast<int*>(list + 8) != 0 || !g_planReady ||
+            count != defaults.sectorCount || g_starCount != defaults.starCount) return FALSE;
+        xgg::PlanResult plan;
+        if (!xgg::MakeNewGamePlan(defaults, *stars, *sectors, plan)) return FALSE;
+        // No allocation or throwing operations after the commit starts.
+        InterlockedExchange(&g_planReady, 0);
+        g_starPlan.swap(plan.starToSector);
+        g_starCount = *stars;
+        count = *sectors;
+        g_sectorCount = static_cast<DWORD>(count);
+        InterlockedExchange(&g_planReady, 1);
+        return TRUE;
+    }
+    catch (...) { return FALSE; }
+}
+
 extern "C" BOOL WINAPI XenoPlugin_Query(XenoPluginInfoV1* info)
 {
     if (!info || info->size < XENO_PLUGIN_INFO_V1_BASE_SIZE)
@@ -1197,7 +1242,7 @@ extern "C" BOOL WINAPI XenoPlugin_Query(XenoPluginInfoV1* info)
     }
     info->requiredHostApi = XENO_NATIVE_HOST_API_V1;
     lstrcpynW(info->id, kPluginId, static_cast<int>(_countof(info->id)));
-    lstrcpynW(info->version, L"1.6.4", static_cast<int>(_countof(info->version)));
+    lstrcpynW(info->version, L"1.6.5", static_cast<int>(_countof(info->version)));
     lstrcpynW(
         info->description,
         L"Data-driven and externally replaceable SRHD galaxy generator",
@@ -1282,7 +1327,7 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
              << L" reference_stars=" << g_runtimeBaseThrottleSettings.referenceStars
              << L" first_day=" << g_runtimeBaseThrottleSettings.firstGameplayDay;
     Log(throttle.str());
-    Log(L"runtime=installed version=1.6.4");
+    Log(L"runtime=installed version=1.6.5");
     return 0;
 }
 

@@ -16,6 +16,10 @@
       "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA", "Native"]
     },
     {
+      "name": "XenoModTabs",
+      "runtimeEntries": ["ModuleInfo.txt", "Native"]
+    },
+    {
       "name": "XenoEquipmentInflation",
       "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA", "Native"]
     },
@@ -60,6 +64,10 @@
     {
       "name": "XenoPBEngineFix",
       "runtimeEntries": ["ModuleInfo.txt", "Native"]
+    },
+    {
+      "name": "XenoPilotBridgeQHDFix",
+      "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA"]
     },
     {
       "name": "XenoMusicFlow",
