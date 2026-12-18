@@ -77,6 +77,12 @@ foreach ($mod in $config.mods) {
     }
 }
 
+# Never put live INIs in an overlay archive. XenoCore imports missing
+# keys from sibling templates before reading settings or loading plugins.
+Get-ChildItem -LiteralPath $outputFull -Recurse -File -Force -Filter '*.ini' | ForEach-Object {
+    Rename-Item -LiteralPath $_.FullName -NewName ($_.Name + '.default') -ErrorAction Stop
+}
+
 $forbidden = Get-ChildItem -LiteralPath $outputFull -File -Recurse -Force | Where-Object {
     $relative = $_.FullName.Substring($outputFull.Length + 1).Replace('\', '/')
     ($relative -match '(?i)(^|/)(README[^/]*|INSTALL[^/]*)$' -and $relative -ne 'README.md') -or
