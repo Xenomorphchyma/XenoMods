@@ -20,6 +20,7 @@
 #include <oleauto.h>
 
 #include <algorithm>
+#include <atomic>
 #include <cstdint>
 #include <cstring>
 #include <string>
@@ -28,6 +29,8 @@
 #include "music_scan.h"
 #include "solar_music_interop.h"
 #include "xeno_plugin_api.h"
+#include "xeno_settings_v1.h"
+#include <utility>
 
 #pragma comment(lib, "oleaut32.lib")
 #pragma comment(lib, "user32.lib")
@@ -67,6 +70,11 @@ namespace
 
     XenoHostLogFn g_log = nullptr;
     xmf::Settings g_settings;
+    // Snapshot the three timings when a transition is requested. A menu edit
+    // must not shorten a pending or already audible transition.
+    struct Timings { unsigned hold,fade,grace; };
+    Timings g_nextTiming{};
+    std::atomic<unsigned> g_activeFadeMs{8000};
     xmf::MusicPoints g_points;
     uintptr_t g_playTrampoline = 0;
     uintptr_t g_stopTrampoline = 0;
@@ -294,6 +302,7 @@ namespace
         g_crossfade.inBuffer = Field<unsigned char*>(queued, kUnitBuffer);
         g_crossfade.outSlowed = false;
         g_crossfade.started = GetTickCount();
+        g_activeFadeMs.store(g_settings.crossfadeMs);
         g_crossfade.active = true;
 
         BSTR category = SysAllocString(g_pending.c_str());
@@ -327,7 +336,7 @@ namespace
         const bool swapped = Unit(manager, kCurrentUnit) == g_crossfade.inUnit &&
             !UnitRunning(g_crossfade.outUnit);
         const bool lost = !UnitRunning(g_crossfade.inUnit);
-        const bool overdue = GetTickCount() - g_crossfade.started > g_settings.crossfadeMs + 10000;
+        const bool overdue = GetTickCount() - g_crossfade.started > g_activeFadeMs.load() + 10000;
         if (swapped || lost || overdue)
         {
             g_crossfade.active = false;
@@ -414,6 +423,9 @@ namespace
         }
         if (g_pending.empty())
         {
+            g_settings.holdMs=g_nextTiming.hold*1000u;
+            g_settings.crossfadeMs=g_nextTiming.fade*1000u;
+            g_settings.endGraceMs=g_nextTiming.grace*1000u;
             g_pendingSince = GetTickCount();
             Log(L"pending=start category=" + category + L" track=" + file);
         }
@@ -438,12 +450,12 @@ namespace
             if (!g_crossfade.outSlowed)
             {
                 g_crossfade.outSlowed = true;
-                adjusted = xmf::CrossfadeStep(intervalMs, step, g_settings.crossfadeMs);
+                adjusted = xmf::CrossfadeStep(intervalMs, step, g_activeFadeMs.load());
             }
         }
         else if (buffer == g_crossfade.inBuffer && step > 0)
         {
-            adjusted = xmf::CrossfadeStep(intervalMs, step, g_settings.crossfadeMs);
+            adjusted = xmf::CrossfadeStep(intervalMs, step, g_activeFadeMs.load());
         }
         DWORD bits = 0;
         std::memcpy(&bits, &adjusted, sizeof(bits));
@@ -772,6 +784,7 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
     g_settings.holdMs = ReadSeconds(host, L"HoldSeconds", 45, 0, 600) * 1000u;
     g_settings.crossfadeMs = ReadSeconds(host, L"CrossfadeSeconds", 8, 1, 60) * 1000u;
     g_settings.endGraceMs = ReadSeconds(host, L"EndGraceSeconds", 40, 0, 600) * 1000u;
+    g_nextTiming={g_settings.holdMs/1000u,g_settings.crossfadeMs/1000u,g_settings.endGraceMs/1000u};
     const std::wstring immediate = ReadString(host, L"ImmediateCategories", kDefaultImmediate);
     g_settings.immediatePatterns = xmf::SplitPatterns(immediate);
 
@@ -820,4 +833,16 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(instance);
     }
     return TRUE;
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    static XenoDraftV1<Timings> transaction;
+    return transaction.Run(r,g_nextTiming,[](S& request,auto& draft) -> DWORD {
+        return request.Bind(L"MusicFlow",L"HoldSeconds",draft.hold,0,600) ||
+               request.Bind(L"MusicFlow",L"CrossfadeSeconds",draft.fade,1,60) ||
+               request.Bind(L"MusicFlow",L"EndGraceSeconds",draft.grace,0,600)
+               ? S::NextMusic : S::Restart;
+    },[](const auto&){return !g_mainThread || GetCurrentThreadId()==g_mainThread;},[]() noexcept {});
 }

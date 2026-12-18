@@ -15,6 +15,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $repoRoot 'developer-tools/XenoSettings/check-sdk.ps1')
 $configPath = Join-Path $PSScriptRoot 'release-set.json'
 $config = Get-Content -LiteralPath $configPath -Raw -Encoding UTF8 | ConvertFrom-Json
 $distRoot = Join-Path $repoRoot $OutputDirectory

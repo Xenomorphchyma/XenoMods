@@ -3,3 +3,4 @@ EXPORTS
     XenoPlugin_Query
     XenoPlugin_Initialize
     XenoNextDay_GetApi
+    XenoPlugin_SettingsV1=_XenoPlugin_SettingsV1@4

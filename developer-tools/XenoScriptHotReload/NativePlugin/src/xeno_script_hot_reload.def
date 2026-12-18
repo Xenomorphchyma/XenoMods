@@ -2,4 +2,4 @@ LIBRARY "XenoScriptHotReload.XenoPlugin.dll"
 EXPORTS
     XenoPlugin_Query
     XenoPlugin_Initialize
-
+    XenoPlugin_SettingsV1=_XenoPlugin_SettingsV1@4

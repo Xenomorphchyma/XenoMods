@@ -10,6 +10,8 @@
 #include "runtime_scan.h"
 #include "../include/xeno_galaxy_generator_api.h"
 #include "../include/xeno_plugin_api.h"
+#include "../include/xeno_settings_v1.h"
+#include <utility>
 
 #include <algorithm>
 #include <cstdint>
@@ -125,9 +127,19 @@ namespace
         return result;
     }
 
-    void LoadPluginConfiguration()
+    void LoadPluginConfiguration(const XenoPluginHostV1* host)
     {
         g_runtimeBaseThrottleSettings = {};
+        if (host && host->size>=sizeof(XenoPluginHostV1) && host->configGetInt &&
+            host->configGetBool && host->configPath && *host->configPath)
+        {
+            const auto file=host->configPath;
+            auto& cfg=g_runtimeBaseThrottleSettings;
+            cfg.enabled=host->configGetBool(file,L"RuntimeBases",L"Enabled",TRUE)!=FALSE;
+            cfg.referenceStars=host->configGetInt(file,L"RuntimeBases",L"ReferenceStars",73,1,4096);
+            cfg.firstGameplayDay=host->configGetInt(file,L"RuntimeBases",L"FirstGameplayDay",301,0,1000000);
+            return;
+        }
         const std::wstring path = PluginIniPath();
         if (path.empty())
         {
@@ -1266,7 +1278,7 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
     }
     g_hostLog = host->log;
     g_gameModule = host->gameModule;
-    LoadPluginConfiguration();
+    LoadPluginConfiguration(host);
     std::wstring error;
     if (!xgg::DiscoverRuntimePoints(host->gameModule, g_points, error, host))
     {
@@ -1357,4 +1369,17 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(instance);
     }
     return TRUE;
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    static XenoDraftV1<xgg::RuntimeBaseThrottleSettings> transaction;
+    return transaction.Run(r,g_runtimeBaseThrottleSettings,[](S& request,auto& draft) -> DWORD {
+        // Enabled controls whether the scheduler hook is installed at all.
+        if (request.Is(L"RuntimeBases",L"Enabled")) return request.Describe(0,1,S::Restart);
+        return request.Bind(L"RuntimeBases",L"ReferenceStars",draft.referenceStars,1,4096) ||
+               request.Bind(L"RuntimeBases",L"FirstGameplayDay",draft.firstGameplayDay,0,1000000)
+               ? S::Live : S::Restart;
+    });
 }

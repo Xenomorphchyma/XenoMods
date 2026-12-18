@@ -28,6 +28,30 @@ namespace xdr
         int solarStallChecks = 3;
     };
 
+    // One key/range list for startup and menu edits.
+    template<class Visitor> void Visit(UserConfig& c,Visitor visit)
+    {
+        visit(L"Recruitment", L"CheckIntervalTurns", c.recruitmentCheckTurns, 10, 1000);
+        visit(L"Recruitment", L"ChancePercent", c.recruitmentChancePercent, 0, 100);
+        visit(L"Recruitment", L"MaximumSpecialists", c.maximumSpecialists, 0, 3);
+        visit(L"Recruitment", L"MinimumFreeCargo", c.minimumFreeCargo, 0, 500);
+        visit(L"Recruitment", L"MaximumHullDamage", c.maximumRecruitHullDamage, 0, 90);
+        visit(L"Recruitment", L"ReplacementDelayTurns", c.replacementDelayTurns, 0, 10000);
+        visit(L"Mission", L"CamouflageCostPercent", c.camouflageCostPercent, 0, 1000);
+        visit(L"Mission", L"CamouflageLifetimeTurns", c.camouflageLifetimeTurns, 10, 3000);
+        visit(L"Mission", L"RestTurns", c.restTurns, 1, 3000);
+        visit(L"Mission", L"MaximumSalvageTurns", c.maximumSalvageTurns, 1, 100);
+        visit(L"Mission", L"EmptyLootChecks", c.emptyLootChecks, 1, 20);
+        visit(L"Mission", L"MinimumLootCostPercent", c.minimumLootCostPercent, 0, 1000);
+        visit(L"Safety", L"SafeLootStarRadius", c.safeLootStarRadius, 300, 2000);
+        visit(L"Safety", L"SolarCarefulRadius", c.solarCarefulRadius, 350, 3000);
+        visit(L"Safety", L"SolarApproachStep", c.solarApproachStep, 10, 500);
+        visit(L"Safety", L"SolarRetreatRadius", c.solarRetreatRadius, 350, 2000);
+        visit(L"Safety", L"SolarRetreatHullDamage", c.solarRetreatHullDamage, 10, 95);
+        visit(L"Safety", L"SolarStallChecks", c.solarStallChecks, 1, 20);
+    }
+    void LoadRawConfig(const XenoPluginHostV1* host, UserConfig& config);
+    void NormalizeConfig(UserConfig& config);
     void LoadUserConfig(const XenoPluginHostV1* host, UserConfig& config);
     int GetUserConfigValue(const UserConfig& config, int key);
 }

@@ -8,6 +8,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $repoRoot = Split-Path -Parent $PSScriptRoot
+& (Join-Path $repoRoot 'developer-tools/XenoSettings/check-sdk.ps1')
 $config = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'public-set.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $outputFull = [IO.Path]::GetFullPath($OutputRoot).TrimEnd('\')
 $outputLeaf = Split-Path -Leaf $outputFull

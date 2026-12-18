@@ -7,6 +7,8 @@
 #include "runtime_scan.h"
 #include "../include/xeno_nextday_api.h"
 #include "../include/xeno_plugin_api.h"
+#include "../include/xeno_settings_v1.h"
+#include <utility>
 
 #include <algorithm>
 #include <atomic>
@@ -673,6 +675,8 @@ namespace
                 static_cast<DWORD>(_countof(value)));
         }
         std::wstring normalized(value);
+        normalized=normalized.substr(0,normalized.find_first_of(L";#"));
+        normalized.erase(normalized.find_last_not_of(L" \t")+1);
         std::transform(
             normalized.begin(), normalized.end(), normalized.begin(), towlower);
         if (normalized == L"profile")
@@ -948,4 +952,29 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(instance);
     }
     return TRUE;
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    static xnd::PolicySettings draft;
+    static int logInterval;
+    if (!S::Valid(r)) return S::Restart;
+    switch (r->op)
+    {
+    case S::Begin: draft=g_policySettings; logInterval=g_logEveryTurns; return S::Live;
+    case S::Publish:
+    case S::Rollback:
+        std::swap(draft,g_policySettings);
+        std::swap(logInterval,g_logEveryTurns);
+        return S::Live;
+    case S::Check: return !g_currentGalaxy?S::Live:S::Restart;
+    default:
+        if (r->Bind(L"NextDay",L"LogEveryTurns",logInterval,0,100000)) return S::Live;
+        // Do not reinterpret an unfinished catch-up queue with a different cadence.
+        if (!g_pendingCatchUp.empty()) return S::Restart;
+        return r->Bind(L"NextDay",L"FarAfterInactiveDays",draft.farAfterInactiveDays,1,100000) ||
+               r->Bind(L"NextDay",L"FarCadenceDays",draft.farCadenceDays,1,30)
+               ? S::Live : S::Restart;
+    }
 }

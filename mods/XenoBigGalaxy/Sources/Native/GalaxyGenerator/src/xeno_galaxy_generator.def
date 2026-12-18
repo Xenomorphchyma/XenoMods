@@ -4,3 +4,4 @@ EXPORTS
     XenoPlugin_Initialize
     XenoGalaxyGenerator_GetApi
     XenoGalaxyGenerator_NewGameV1
+    XenoPlugin_SettingsV1=_XenoPlugin_SettingsV1@4

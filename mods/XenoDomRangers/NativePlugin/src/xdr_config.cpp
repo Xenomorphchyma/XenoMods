@@ -25,30 +25,16 @@ namespace
 
 namespace xdr
 {
-    void LoadUserConfig(const XenoPluginHostV1* host, UserConfig& config)
+    void LoadRawConfig(const XenoPluginHostV1* host, UserConfig& config)
     {
         config = {};
-        config.recruitmentCheckTurns = ReadInt(host, L"Recruitment", L"CheckIntervalTurns", 100, 10, 1000);
-        config.recruitmentChancePercent = ReadInt(host, L"Recruitment", L"ChancePercent", 10, 0, 100);
-        config.maximumSpecialists = ReadInt(host, L"Recruitment", L"MaximumSpecialists", 3, 0, 3);
-        config.minimumFreeCargo = ReadInt(host, L"Recruitment", L"MinimumFreeCargo", 20, 0, 500);
-        config.maximumRecruitHullDamage = ReadInt(host, L"Recruitment", L"MaximumHullDamage", 40, 0, 90);
-        config.replacementDelayTurns = ReadInt(host, L"Recruitment", L"ReplacementDelayTurns", 1000, 0, 10000);
+        Visit(config,[&](const wchar_t* s,const wchar_t* k,int& n,int lo,int hi){
+            n=ReadInt(host,s,k,n,lo,hi);
+        });
+    }
 
-        config.camouflageCostPercent = ReadInt(host, L"Mission", L"CamouflageCostPercent", 100, 0, 1000);
-        config.camouflageLifetimeTurns = ReadInt(host, L"Mission", L"CamouflageLifetimeTurns", 300, 10, 3000);
-        config.restTurns = ReadInt(host, L"Mission", L"RestTurns", 300, 1, 3000);
-        config.maximumSalvageTurns = ReadInt(host, L"Mission", L"MaximumSalvageTurns", 20, 1, 100);
-        config.emptyLootChecks = ReadInt(host, L"Mission", L"EmptyLootChecks", 3, 1, 20);
-        config.minimumLootCostPercent = ReadInt(host, L"Mission", L"MinimumLootCostPercent", 100, 0, 1000);
-
-        config.safeLootStarRadius = ReadInt(host, L"Safety", L"SafeLootStarRadius", 400, 300, 2000);
-        config.solarCarefulRadius = ReadInt(host, L"Safety", L"SolarCarefulRadius", 600, 350, 3000);
-        config.solarApproachStep = ReadInt(host, L"Safety", L"SolarApproachStep", 100, 10, 500);
-        config.solarRetreatRadius = ReadInt(host, L"Safety", L"SolarRetreatRadius", 450, 350, 2000);
-        config.solarRetreatHullDamage = ReadInt(host, L"Safety", L"SolarRetreatHullDamage", 60, 10, 95);
-        config.solarStallChecks = ReadInt(host, L"Safety", L"SolarStallChecks", 3, 1, 20);
-
+    void NormalizeConfig(UserConfig& config)
+    {
         // Keep the broad normal-flight perimeter outside both the loot safety
         // radius and the retreat point. Invalid combinations are normalized
         // deterministically instead of leaking unsafe geometry into RScript.
@@ -60,6 +46,12 @@ namespace xdr
         {
             config.solarCarefulRadius = config.solarRetreatRadius + 100;
         }
+    }
+
+    void LoadUserConfig(const XenoPluginHostV1* host, UserConfig& config)
+    {
+        LoadRawConfig(host,config);
+        NormalizeConfig(config);
     }
 
     int GetUserConfigValue(const UserConfig& config, int key)

@@ -3,6 +3,8 @@
 #include <windows.h>
 
 #include "../include/xeno_plugin_api.h"
+#include "../include/xeno_settings_v1.h"
+#include <utility>
 
 #include <array>
 #include <sstream>
@@ -50,12 +52,38 @@ namespace
         L"CrisisBelow3Systems",
     }};
 
-    std::array<BandConfig, 7> g_bands = kDefaults;
-    int g_cargoPerEnhancedShip = 2;
-    int g_remainderCreatesSimpleShip = 1;
-    int g_shipsPerDeliveredEscort = 1;
-    int g_maximumStrikeShips = 21;
-    int g_maxConcurrentConvoys = 3;
+    struct SupplyConfig
+    {
+        std::array<BandConfig, 7> bands = kDefaults;
+        int cargoPerEnhancedShip = 2;
+        int remainderCreatesSimpleShip = 1;
+        int shipsPerDeliveredEscort = 1;
+        int maximumStrikeShips = 21;
+        int maxConcurrentConvoys = 3;
+    };
+    SupplyConfig g_input, g_effective;
+
+    template<class Visitor> void Visit(SupplyConfig& c,Visitor visit)
+    {
+        for (size_t i=0;i<c.bands.size();++i)
+        {
+            auto& b=c.bands[i];
+            auto section=kBandSections[i];
+            visit(section,L"TransportMin",b.transportMin,1, 6);
+            visit(section,L"TransportMax",b.transportMax,1, 6);
+            visit(section,L"EscortMin",b.escortMin,0, 6);
+            visit(section,L"EscortMax",b.escortMax,0, 6);
+            visit(section,L"CargoPerTransportMin",b.cargoMin,1, 5);
+            visit(section,L"CargoPerTransportMax",b.cargoMax,1, 5);
+            visit(section,L"ProductionBatch",b.productionBatch,1, 4);
+        }
+        visit(L"StrikeGroup", L"CargoPerEnhancedShip",c.cargoPerEnhancedShip,1, 10);
+        visit(L"StrikeGroup", L"RemainderCreatesSimpleShip",c.remainderCreatesSimpleShip,0, 1);
+        visit(L"StrikeGroup", L"ShipsPerDeliveredEscort",c.shipsPerDeliveredEscort,0, 3);
+        visit(L"StrikeGroup", L"MaximumShips",c.maximumStrikeShips,1, 21);
+        visit(L"General", L"MaxConcurrentConvoys",c.maxConcurrentConvoys,1, 3);
+    }
+
     volatile LONG g_ready = 0;
     XenoHostLogFn g_log = nullptr;
 
@@ -80,6 +108,12 @@ namespace
         if (band.transportMax < band.transportMin) band.transportMax = band.transportMin;
         if (band.escortMax < band.escortMin) band.escortMax = band.escortMin;
         if (band.cargoMax < band.cargoMin) band.cargoMax = band.cargoMin;
+    }
+
+    void UpdateEffective()
+    {
+        g_effective=g_input;
+        for (auto& band:g_effective.bands) NormalizeBand(band);
     }
 
     int BandValue(const BandConfig& band, int field)
@@ -118,41 +152,21 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
     }
 
     g_log = host->log;
-    g_bands = kDefaults;
-    for (std::size_t index = 0; index < g_bands.size(); ++index)
-    {
-        BandConfig& band = g_bands[index];
-        const wchar_t* section = kBandSections[index];
-        band.transportMin = ReadInt(host, section, L"TransportMin", band.transportMin, 1, 6);
-        band.transportMax = ReadInt(host, section, L"TransportMax", band.transportMax, 1, 6);
-        band.escortMin = ReadInt(host, section, L"EscortMin", band.escortMin, 0, 6);
-        band.escortMax = ReadInt(host, section, L"EscortMax", band.escortMax, 0, 6);
-        band.cargoMin = ReadInt(host, section, L"CargoPerTransportMin", band.cargoMin, 1, 5);
-        band.cargoMax = ReadInt(host, section, L"CargoPerTransportMax", band.cargoMax, 1, 5);
-        band.productionBatch = ReadInt(host, section, L"ProductionBatch", band.productionBatch, 1, 4);
-        NormalizeBand(band);
-    }
-
-    g_cargoPerEnhancedShip = ReadInt(
-        host, L"StrikeGroup", L"CargoPerEnhancedShip", 2, 1, 10);
-    g_remainderCreatesSimpleShip = ReadInt(
-        host, L"StrikeGroup", L"RemainderCreatesSimpleShip", 1, 0, 1);
-    g_shipsPerDeliveredEscort = ReadInt(
-        host, L"StrikeGroup", L"ShipsPerDeliveredEscort", 1, 0, 3);
-    g_maximumStrikeShips = ReadInt(
-        host, L"StrikeGroup", L"MaximumShips", 21, 1, 21);
-    g_maxConcurrentConvoys = ReadInt(
-        host, L"General", L"MaxConcurrentConvoys", 3, 1, 3);
+    g_input={};
+    Visit(g_input,[&](const wchar_t* s,const wchar_t* k,int& n,int lo,int hi){
+        n=ReadInt(host,s,k,n,lo,hi);
+    });
+    UpdateEffective();
 
     InterlockedExchange(&g_ready, 1);
     if (g_log)
     {
         std::wostringstream message;
-        message << L"config=loaded max_strike=" << g_maximumStrikeShips
-                << L" cargo_per_ship=" << g_cargoPerEnhancedShip
-                << L" top_batch=" << g_bands[0].productionBatch
-                << L" crisis_batch=" << g_bands[6].productionBatch
-                << L" max_convoys=" << g_maxConcurrentConvoys;
+        message << L"config=loaded max_strike=" << g_effective.maximumStrikeShips
+                << L" cargo_per_ship=" << g_effective.cargoPerEnhancedShip
+                << L" top_batch=" << g_effective.bands[0].productionBatch
+                << L" crisis_batch=" << g_effective.bands[6].productionBatch
+                << L" max_convoys=" << g_effective.maxConcurrentConvoys;
         g_log(kPluginId, message.str().c_str());
     }
     return 0;
@@ -165,15 +179,29 @@ extern "C" int __cdecl XenoCoalitionSupplyLines_GetConfigInt(int key)
     {
         const int band = key / 10;
         const int field = key - band * 10;
-        if (band >= 1 && band <= 7) return BandValue(g_bands[band - 1], field);
+        if (band >= 1 && band <= 7) return BandValue(g_effective.bands[band - 1], field);
     }
     switch (key)
     {
-    case 101: return g_cargoPerEnhancedShip;
-    case 102: return g_remainderCreatesSimpleShip;
-    case 103: return g_shipsPerDeliveredEscort;
-    case 104: return g_maximumStrikeShips;
-    case 105: return g_maxConcurrentConvoys;
+    case 101: return g_effective.cargoPerEnhancedShip;
+    case 102: return g_effective.remainderCreatesSimpleShip;
+    case 103: return g_effective.shipsPerDeliveredEscort;
+    case 104: return g_effective.maximumStrikeShips;
+    case 105: return g_effective.maxConcurrentConvoys;
     default: return -1;
     }
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    static XenoDraftV1<SupplyConfig> transaction;
+    if (!g_ready) return S::Restart;
+    return transaction.Run(r,g_input,[](S& request,auto& draft) {
+        bool found=false;
+        Visit(draft,[&](const wchar_t* s,const wchar_t* k,int& n,int lo,int hi){
+            if (request.Bind(s,k,n,lo,hi)) found=true;
+        });
+        return found?S::Live:S::Restart;
+    },[](const auto&){return true;},[]() noexcept { UpdateEffective(); });
 }

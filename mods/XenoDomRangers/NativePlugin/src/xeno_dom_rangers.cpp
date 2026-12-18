@@ -6,6 +6,8 @@
 #include "runtime_scan.h"
 #include "xdr_config.h"
 #include "../include/xeno_plugin_api.h"
+#include "../include/xeno_settings_v1.h"
+#include <utility>
 
 #include <array>
 #include <cstdint>
@@ -104,7 +106,7 @@ namespace
     uintptr_t g_trampoline = 0;
     std::vector<unsigned char> g_original;
     HANDLE g_hookOwner = nullptr;
-    xdr::UserConfig g_userConfig;
+    xdr::UserConfig g_userConfig, g_rawConfig;
     void* g_worldPlayer = nullptr;
     int g_worldPlayerId = 0;
     int g_worldTurn = -1;
@@ -551,7 +553,9 @@ extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host)
     }
     g_hostLog = host->log;
     g_gameModule = host->gameModule;
-    xdr::LoadUserConfig(host, g_userConfig);
+    xdr::LoadRawConfig(host, g_rawConfig);
+    g_userConfig=g_rawConfig;
+    xdr::NormalizeConfig(g_userConfig);
     g_gameImageSize = GetImageSize(host->gameModule);
     if (!g_gameImageSize)
     {
@@ -805,4 +809,17 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(instance);
     }
     return TRUE;
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    static XenoDraftV1<xdr::UserConfig> transaction;
+    return transaction.Run(r,g_rawConfig,[](S& request,auto& draft) {
+        bool found=false;
+        xdr::Visit(draft,[&](const wchar_t* s,const wchar_t* k,int& n,int lo,int hi){
+            if (request.Bind(s,k,n,lo,hi)) found=true;
+        });
+        return found?S::Live:S::Restart;
+    },[](const auto&){return true;},[]() noexcept { g_userConfig=g_rawConfig; xdr::NormalizeConfig(g_userConfig); });
 }

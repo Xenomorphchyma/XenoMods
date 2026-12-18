@@ -7,6 +7,9 @@
 
 static const std::uint32_t XENO_NATIVE_HOST_API_V1 = 1;
 static const std::uint64_t XENO_PLUGIN_CAP_GALAXY_GENERATOR = 1ull << 0;
+// Bit 1 belongs to NextDay. Stage hooks can share the generator entry with
+// a provider such as SolEngine, but overlap the built-in BigGalaxy hooks.
+static const std::uint64_t XENO_PLUGIN_CAP_GALAXY_GENERATOR_STAGES = 1ull << 2;
 
 typedef void (WINAPI* XenoHostLogFn)(const wchar_t* pluginId, const wchar_t* message);
 typedef BOOL (WINAPI* XenoConfigGetBoolFn)(

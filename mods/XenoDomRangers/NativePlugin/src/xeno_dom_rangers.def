@@ -7,3 +7,4 @@ EXPORTS
     XenoDomRangers_ClearNpcChameleon
     XenoDomRangers_ResetSessions
     XenoDomRangers_WorldTick
+    XenoPlugin_SettingsV1=_XenoPlugin_SettingsV1@4

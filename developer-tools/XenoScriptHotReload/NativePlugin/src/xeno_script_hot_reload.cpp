@@ -4,6 +4,8 @@
 
 #include "runtime_scan.h"
 #include "xeno_plugin_api.h"
+#include "xeno_settings_v1.h"
+#include <utility>
 
 #include <algorithm>
 #include <atomic>
@@ -35,10 +37,10 @@ namespace
 
     struct Settings
     {
-        bool autoReload = true;
-        bool reloadOnGalaxyLoad = false;
-        int pollMilliseconds = 800;
-        int hotkey = VK_F10;
+        std::atomic<bool> autoReload{true};
+        std::atomic<bool> reloadOnGalaxyLoad{false};
+        std::atomic<int> pollMilliseconds{800};
+        std::atomic<int> hotkey{VK_F10};
         std::wstring watchRoot;
         std::wstring scriptPrefix = L"Mod_";
         std::vector<std::wstring> scriptNames;
@@ -464,7 +466,7 @@ namespace
             g_originalWindowProc = previous;
             g_window.store(window);
             Log(L"game window attached; manual reload hotkey VK=" +
-                std::to_wstring(g_settings.hotkey));
+                std::to_wstring(g_settings.hotkey.load()));
         }
     }
 
@@ -695,4 +697,33 @@ BOOL WINAPI DllMain(HINSTANCE instance, DWORD reason, LPVOID)
         DisableThreadLibraryCalls(instance);
     }
     return TRUE;
+}
+
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1* r)
+{
+    using S=XenoSettingsV1;
+    struct Values { int automatic,onLoad,milliseconds,key; };
+    static Values draft;
+    if (!S::Valid(r)) return S::Restart;
+    switch (r->op)
+    {
+    case S::Begin:
+        draft={g_settings.autoReload.load(),g_settings.reloadOnGalaxyLoad.load(),
+               g_settings.pollMilliseconds.load(),g_settings.hotkey.load()};
+        return S::Live;
+    case S::Publish:
+    case S::Rollback:
+        draft.automatic=g_settings.autoReload.exchange(draft.automatic!=0);
+        draft.onLoad=g_settings.reloadOnGalaxyLoad.exchange(draft.onLoad!=0);
+        draft.milliseconds=g_settings.pollMilliseconds.exchange(draft.milliseconds);
+        draft.key=g_settings.hotkey.exchange(draft.key);
+        return S::Live;
+    case S::Check: return S::Live;
+    default:
+        return r->Bind(L"HotReload",L"AutoReloadChangedScr",draft.automatic,0,1) ||
+               r->Bind(L"HotReload",L"ReloadOnGalaxyLoad",draft.onLoad,0,1) ||
+               r->Bind(L"HotReload",L"PollMilliseconds",draft.milliseconds,250,10000) ||
+               r->Bind(L"HotReload",L"ManualHotkeyVirtualKey",draft.key,1,255)
+               ? S::Live : S::Restart;
+    }
 }

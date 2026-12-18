@@ -2,3 +2,4 @@ EXPORTS
     XenoPlugin_Query
     XenoPlugin_Initialize
     XenoCoalitionSupplyLines_GetConfigInt
+    XenoPlugin_SettingsV1=_XenoPlugin_SettingsV1@4
