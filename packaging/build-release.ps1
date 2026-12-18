@@ -90,8 +90,8 @@ $files = @(Get-ChildItem -LiteralPath $bundleRoot -File -Recurse | Sort-Object F
         file = $_
     }
 })
-if ($files.path -match '(?i)\.ini$' -or $files.path -notcontains 'XenoNative.ini.default') {
-    throw 'Unsafe INI layout. Expected only *.ini.default configuration templates.'
+if ($files.path -match '(?i)\.ini(\.default)?$') {
+    throw 'Working INIs and external templates must not enter update archives.'
 }
 $manifest = [ordered]@{
     schema = 1
