@@ -71,7 +71,8 @@ using XenoSettingsFnV1=DWORD (WINAPI*)(XenoSettingsV1*);
 template<class T> class XenoDraftV1
 {
     T pending{};
-    bool published=false;
+    enum class Phase { Idle, Editing, Checked, Published };
+    Phase phase=Phase::Idle;
 public:
     template<class Bind,class Check,class Notify>
     DWORD Run(XenoSettingsV1* r,T& active,Bind bind,Check check,Notify notify) noexcept
@@ -82,15 +83,27 @@ public:
         if (!S::Valid(r)) return S::Restart;
         switch (r->op)
         {
-        case S::Query:
-        case S::Set: return bind(*r,pending);
-        case S::Begin: pending=active;published=false;return S::Live;
-        case S::Check: return check(pending)?S::Live:S::Restart;
+        case S::Query: return bind(*r,pending);
+        case S::Begin:
+            pending=active;
+            phase=Phase::Editing;
+            return S::Live;
+        case S::Set:
+        {
+            if (phase!=Phase::Editing) return S::Restart;
+            DWORD result=bind(*r,pending);
+            if (result!=S::Live && result!=S::NextMusic) phase=Phase::Idle;
+            return result;
+        }
+        case S::Check:
+            if (phase!=Phase::Editing) return S::Restart;
+            phase=check(pending)?Phase::Checked:Phase::Idle;
+            return phase==Phase::Checked?S::Live:S::Restart;
         case S::Publish:
         case S::Rollback:
-            if (published!=(r->op==S::Rollback)) return S::Restart;
+            if (phase!=(r->op==S::Publish?Phase::Checked:Phase::Published)) return S::Restart;
             std::swap(active,pending);
-            published=!published;
+            phase=r->op==S::Publish?Phase::Published:Phase::Idle;
             notify();
             return S::Live;
         default: return S::Restart;

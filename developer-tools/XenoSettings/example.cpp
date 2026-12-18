@@ -32,6 +32,11 @@ int main()
     using S=XenoSettingsV1;
     S r;
     auto run=[&](S::Operation op) { r.op=op;return XenoPlugin_SettingsV1(&r); };
+    current.chance=56;
+    assert(run(S::Publish)==S::Restart && run(S::Rollback)==S::Restart && current.chance==56);
+    assert(run(S::Check)==S::Restart && run(S::Set)==S::Restart);
+    assert(run(S::Begin)==S::Live && run(S::Publish)==S::Restart);
+    current.chance=10;
     r.size=offsetof(S,type);
     r.section=L"Rules";r.key=L"Delay";
     assert(run(S::Query)==S::Live && r.type==S::Unspecified);
@@ -45,7 +50,18 @@ int main()
     assert(run(S::Check)==S::Live && current.chance==10);
     assert(run(S::Publish)==S::Live && current.chance==60);
     assert(run(S::Rollback)==S::Live && current.chance==10);
+    assert(run(S::Rollback)==S::Restart && run(S::Publish)==S::Restart);
+    assert(run(S::Begin)==S::Live);
     r.value=L"101";assert(run(S::Set)==S::Restart);
+    assert(run(S::Check)==S::Restart && run(S::Publish)==S::Restart && current.chance==10);
+    assert(run(S::Begin)==S::Live);
+    auto refuse=[](const Rules&){return false;};
+    XenoDraftV1<Rules> invalid;
+    r.op=S::Begin;
+    auto rejected=[&](){return invalid.Run(&r,current,[](S&,Rules&){return S::Live;},refuse,[]() noexcept {});};
+    assert(rejected()==S::Live);
+    r.op=S::Check;assert(rejected()==S::Restart);
+    r.op=S::Publish;assert(rejected()==S::Restart);
     r.key=L"Unknown";assert(run(S::Query)==S::Restart);
 }
 #endif
