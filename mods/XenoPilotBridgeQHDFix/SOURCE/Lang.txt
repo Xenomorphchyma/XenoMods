@@ -3,8 +3,28 @@ ShipInfo ^{
         CustomInfos ^{
             PlayerBridgeHV_infos ^{
                 OnActCode ^{
-                    90=if(ScriptItemActionType(t_OnEnteringForm) || ScriptItemActionType(t_OnReEnteringForm)) if(CurrentForm()=='RuinsTalk') if(InterfaceState('RuinsTalk','StarFieldM')==1) InterfaceSize('RuinsTalk','StarFieldM',GetGameOptions('ResolutionX'),GetGameOptions('ResolutionY'));
-                    91=if(ScriptItemActionType(t_OnLeavingForm)) if(CurrentForm()=='RuinsTalk') InterfaceSize('RuinsTalk','StarFieldM',0,0);
+                    90=if(ScriptItemActionType(t_OnEnteringForm) || ScriptItemActionType(t_OnReEnteringForm) || ScriptItemActionType(t_OnLeavingForm))
+                    90 ^{
+                        01=if(CurrentForm()=='RuinsTalk')
+                        01 ^{
+                            01=if(!ScriptItemActionType(t_OnLeavingForm) && InterfaceState('RuinsTalk','StarFieldM')==1)
+                            01 ^{
+                                01=int xenoBridgeBg = 0;
+                                02=dword xenoBridgeStar = ShipStar(Player());
+                                03=if(xenoBridgeStar) xenoBridgeBg = StarFonImage(xenoBridgeStar);
+                                04=if(xenoBridgeBg < 0 || (xenoBridgeBg > 15 && xenoBridgeBg < 50) || (xenoBridgeBg > 55 && xenoBridgeBg < 70) || xenoBridgeBg > 72) xenoBridgeBg = 0;
+                                05=InterfaceImage('RuinsTalk','XenoBridgeStarBackdrop','Style:XenoBridgeSky.Bg' + xenoBridgeBg);
+                                06=InterfaceSize('RuinsTalk','XenoBridgeStarBackdrop',GetGameOptions('ResolutionX'),GetGameOptions('ResolutionY'));
+                                07=InterfaceSize('RuinsTalk','StarFieldM',GetGameOptions('ResolutionX'),GetGameOptions('ResolutionY'));
+                            }
+                            02=else
+                            02 ^{
+                                01=InterfaceSize('RuinsTalk','XenoBridgeStarBackdrop',0,0);
+                                02=InterfaceImage('RuinsTalk','XenoBridgeStarBackdrop','');
+                                03=InterfaceSize('RuinsTalk','StarFieldM',0,0);
+                            }
+                        }
+                    }
                 }
             }
         }

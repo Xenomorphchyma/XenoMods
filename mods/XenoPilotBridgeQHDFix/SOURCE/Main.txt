@@ -1,4 +1,84 @@
 ML ^{
+    XenoBridgeSky ^{
+        Idle ^{
+            Image=
+        }
+        Bg0 ^{
+            Image=Bm.FormAB2.2bgXenoBridge00
+        }
+        Bg1 ^{
+            Image=Bm.FormAB2.2bgXenoBridge01
+        }
+        Bg2 ^{
+            Image=Bm.FormAB2.2bgXenoBridge02
+        }
+        Bg3 ^{
+            Image=Bm.FormAB2.2bgXenoBridge03
+        }
+        Bg4 ^{
+            Image=Bm.FormAB2.2bgXenoBridge04
+        }
+        Bg5 ^{
+            Image=Bm.FormAB2.2bgXenoBridge05
+        }
+        Bg6 ^{
+            Image=Bm.FormAB2.2bgXenoBridge06
+        }
+        Bg7 ^{
+            Image=Bm.FormAB2.2bgXenoBridge07
+        }
+        Bg8 ^{
+            Image=Bm.FormAB2.2bgXenoBridge08
+        }
+        Bg9 ^{
+            Image=Bm.FormAB2.2bgXenoBridge09
+        }
+        Bg10 ^{
+            Image=Bm.FormAB2.2bgXenoBridge10
+        }
+        Bg11 ^{
+            Image=Bm.FormAB2.2bgXenoBridge11
+        }
+        Bg12 ^{
+            Image=Bm.FormAB2.2bgXenoBridge12
+        }
+        Bg13 ^{
+            Image=Bm.FormAB2.2bgXenoBridge13
+        }
+        Bg14 ^{
+            Image=Bm.FormAB2.2bgXenoBridge14
+        }
+        Bg15 ^{
+            Image=Bm.FormAB2.2bgXenoBridge15
+        }
+        Bg50 ^{
+            Image=Bm.FormAB2.2bgXenoBridge50
+        }
+        Bg51 ^{
+            Image=Bm.FormAB2.2bgXenoBridge51
+        }
+        Bg52 ^{
+            Image=Bm.FormAB2.2bgXenoBridge52
+        }
+        Bg53 ^{
+            Image=Bm.FormAB2.2bgXenoBridge53
+        }
+        Bg54 ^{
+            Image=Bm.FormAB2.2bgXenoBridge54
+        }
+        Bg55 ^{
+            Image=Bm.FormAB2.2bgXenoBridge55
+        }
+        Bg70 ^{
+            Image=Bm.FormAB2.2bgXenoBridge70
+        }
+        Bg71 ^{
+            Image=Bm.FormAB2.2bgXenoBridge71
+        }
+        Bg72 ^{
+            Image=Bm.FormAB2.2bgXenoBridge72
+        }
+    }
     RuinsTalk ^{
         Panel ^{
             Expansion ^{
@@ -9,6 +89,19 @@ ML ^{
                 Panel ^{
                 }
                 Panel ^{
+                    XenoBridgeLayers ^{
+                        GAI ^{
+                            Name=XenoBridgeStarBackdrop
+                            Style=XenoBridgeSky.Idle
+                            Pos=0,0,101
+                            Size=0,0
+                            AlignX=Center
+                            AlignY=Center
+                            Stop=True
+                            Frame=[50,0-0]
+                            MouseBlocking=False
+                        }
+                    }
                     StarFieldM ^{
                         Sme=0,0
                     }

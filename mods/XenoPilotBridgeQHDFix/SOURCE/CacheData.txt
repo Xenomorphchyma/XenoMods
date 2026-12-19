@@ -1,4 +1,31 @@
 Bm ^{
+    FormAB2 ^{
+        2bgXenoBridge00=data\BGObj\bg00.gai
+        2bgXenoBridge01=data\BGObj\bg01.gai
+        2bgXenoBridge02=data\BGObj\bg02.gai
+        2bgXenoBridge03=data\BGObj\bg03.gai
+        2bgXenoBridge04=data\BGObj\bg04.gai
+        2bgXenoBridge05=data\BGObj\bg05.gai
+        2bgXenoBridge06=data\BGObj\bg06.gai
+        2bgXenoBridge07=data\BGObj\bg07.gai
+        2bgXenoBridge08=data\BGObj\bg08.gai
+        2bgXenoBridge09=data\BGObj\bg09.gai
+        2bgXenoBridge10=data\BGObj\bg10.gai
+        2bgXenoBridge11=data\BGObj\bg11.gai
+        2bgXenoBridge12=data\BGObj\bg12.gai
+        2bgXenoBridge13=data\BGObj\bg13.gai
+        2bgXenoBridge14=data\BGObj\bg14.gai
+        2bgXenoBridge15=data\BGObj\bg15.gai
+        2bgXenoBridge50=data\BGObj\bg50.gai
+        2bgXenoBridge51=data\BGObj\bg51.gai
+        2bgXenoBridge52=data\BGObj\bg52.gai
+        2bgXenoBridge53=data\BGObj\bg53.gai
+        2bgXenoBridge54=data\BGObj\bg54.gai
+        2bgXenoBridge55=data\BGObj\bg55.gai
+        2bgXenoBridge70=data\BGObj\bg70.gai
+        2bgXenoBridge71=data\BGObj\bg71.gai
+        2bgXenoBridge72=data\BGObj\bg72.gai
+    }
     FormRuins ^{
         2CBRCAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanel.gi
         2CBRHAlphabg=Mods\XenoMods\XenoPilotBridgeQHDFix\DATA\ShipPanels\ShipPanelHangar.gi
