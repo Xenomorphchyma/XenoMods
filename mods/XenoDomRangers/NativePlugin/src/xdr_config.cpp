@@ -60,7 +60,9 @@ namespace xdr
         {
         case 1: return config.recruitmentCheckTurns;
         case 2: return config.recruitmentChancePercent;
-        case 3: return config.maximumSpecialists;
+        // Older scripts embedded in saves use key 3 and have three slots.
+        case 3: return config.maximumSpecialists > 3 ? 3 : config.maximumSpecialists;
+        case 7: return config.maximumSpecialists;
         case 4: return config.minimumFreeCargo;
         case 5: return config.maximumRecruitHullDamage;
         case 6: return config.replacementDelayTurns;

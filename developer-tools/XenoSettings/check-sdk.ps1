@@ -17,6 +17,7 @@ $targets = @(
     'mods/XenoBigGalaxy/Sources/Native/NextDay/include',
     'mods/XenoCoalitionSupplyLines/NativePlugin/include',
     'mods/XenoDomRangers/NativePlugin/include',
+    'mods/XenoRangers/NativePlugin/include',
     'mods/XenoMusicFlow/SOURCE/Native/XenoMusicFlow',
     'developer-tools/XenoScriptHotReload/NativePlugin/include'
 ) | ForEach-Object { Join-Path $repo $_ }

@@ -257,19 +257,20 @@ function XDR_GroupContains(dword checked_group_ship)
 function XDR_SlotByShip(dword checked_slot_ship)
 {
     result = 0;
-    if(!checked_slot_ship || ArrayDim(xdr_ids) != 4) exit;
+    if(!checked_slot_ship || ArrayDim(xdr_ids) != 8) exit;
     int checked_slot_id = Id(checked_slot_ship);
     if(checked_slot_id <= 1) exit;
-    if(xdr_ids[1] == checked_slot_id) { result = 1; exit; }
-    if(xdr_ids[2] == checked_slot_id) { result = 2; exit; }
-    if(xdr_ids[3] == checked_slot_id) { result = 3; exit; }
+    for(int checked_index = 1; checked_index <= 7; checked_index = checked_index + 1)
+    {
+        if(xdr_ids[checked_index] == checked_slot_id) { result = checked_index; exit; }
+    }
 }
 
 function XDR_IsMaskedShip(dword checked_mask_ship)
 {
     result = 0;
     int checked_mask_slot = XDR_SlotByShip(checked_mask_ship);
-    if(checked_mask_slot < 1 || ArrayDim(xdr_ghost_flags) != 4) exit;
+    if(checked_mask_slot < 1 || ArrayDim(xdr_ghost_flags) != 8) exit;
     result = xdr_ghost_flags[checked_mask_slot];
 }
 
@@ -277,14 +278,14 @@ function XDR_GetDialogMarker(dword checked_dialog_ship)
 {
     result = 0;
     int checked_dialog_slot = XDR_SlotByShip(checked_dialog_ship);
-    if(checked_dialog_slot < 1 || ArrayDim(xdr_dialog_markers) != 4) exit;
+    if(checked_dialog_slot < 1 || ArrayDim(xdr_dialog_markers) != 8) exit;
     result = xdr_dialog_markers[checked_dialog_slot];
 }
 
 function XDR_SetDialogMarker(dword marked_dialog_ship, int marked_dialog_value)
 {
     int marked_dialog_slot = XDR_SlotByShip(marked_dialog_ship);
-    if(marked_dialog_slot < 1 || ArrayDim(xdr_dialog_markers) != 4) exit;
+    if(marked_dialog_slot < 1 || ArrayDim(xdr_dialog_markers) != 8) exit;
     xdr_dialog_markers[marked_dialog_slot] = marked_dialog_value;
 }
 
@@ -298,7 +299,7 @@ function XDR_ResetRouteArrays()
     ArrayClear(xdr_route_slots);
     ArrayClear(xdr_route_orders);
     ArrayClear(xdr_route_star_ids);
-    for(int reset_route_slot = 1; reset_route_slot <= 3; reset_route_slot = reset_route_slot + 1)
+    for(int reset_route_slot = 1; reset_route_slot <= 7; reset_route_slot = reset_route_slot + 1)
     {
         ArrayAdd(xdr_route_slots, 0);
         ArrayAdd(xdr_route_orders, 0);
@@ -308,22 +309,22 @@ function XDR_ResetRouteArrays()
 
 function XDR_SetNextRouteStarId(int route_slot, int route_star_id)
 {
-    if(route_slot < 1 || route_slot > 3) exit;
-    if(ArrayDim(xdr_route_star_ids) != 4) XDR_ResetRouteArrays();
+    if(route_slot < 1 || route_slot > 7) exit;
+    if(ArrayDim(xdr_route_star_ids) != 8) XDR_ResetRouteArrays();
     xdr_route_star_ids[route_slot] = route_star_id;
 }
 
 function XDR_GetNextRouteStarId(int route_slot)
 {
     result = 0;
-    if(route_slot < 1 || route_slot > 3) exit;
-    if(ArrayDim(xdr_route_star_ids) != 4) exit;
+    if(route_slot < 1 || route_slot > 7) exit;
+    if(ArrayDim(xdr_route_star_ids) != 8) exit;
     result = xdr_route_star_ids[route_slot];
 }
 
 function XDR_ClearRoute(int route_slot)
 {
-    if(route_slot < 1 || route_slot > 3) exit;
+    if(route_slot < 1 || route_slot > 7) exit;
     XDR_SetNextRouteStarId(route_slot, 0);
     XDR_SetReturnFuelNeed(route_slot, -1);
 }
@@ -331,7 +332,7 @@ function XDR_ClearRoute(int route_slot)
 function XDR_NextRouteStar(int route_slot)
 {
     result = 0;
-    if(route_slot < 1 || route_slot > 3) exit;
+    if(route_slot < 1 || route_slot > 7) exit;
     int next_route_star_id = XDR_GetNextRouteStarId(route_slot);
     if(next_route_star_id > 1) result = XDR_FindStarById(next_route_star_id);
 }
@@ -352,7 +353,7 @@ function XDR_OrderLockedJump(dword jump_ship, dword jump_star)
 function XDR_PopRouteStar(int route_slot, dword reached_star)
 {
     if(!reached_star) exit;
-    if(route_slot < 1 || route_slot > 3) exit;
+    if(route_slot < 1 || route_slot > 7) exit;
     int reached_star_id = Id(reached_star);
     if(XDR_GetNextRouteStarId(route_slot) != reached_star_id) exit;
     XDR_ClearRoute(route_slot);
@@ -475,8 +476,8 @@ function XDR_BuildRouteToBase(int route_slot, dword route_ship, dword route_sour
 function XDR_HasPurchasedCharge(int charge_slot)
 {
     result = 0;
-    if(charge_slot < 1 || charge_slot > 3) exit;
-    if(ArrayDim(xdr_target_star_ids) != 4 || ArrayDim(xdr_series) != 4 || ArrayDim(xdr_charge_expire_turns) != 4) exit;
+    if(charge_slot < 1 || charge_slot > 7) exit;
+    if(ArrayDim(xdr_target_star_ids) != 8 || ArrayDim(xdr_series) != 8 || ArrayDim(xdr_charge_expire_turns) != 8) exit;
     if(xdr_target_star_ids[charge_slot] <= 1) exit;
     if(xdr_series[charge_slot] < 0) exit;
     if(xdr_charge_expire_turns[charge_slot] <= 0) exit;
@@ -565,7 +566,7 @@ function XDR_FuelTankIsFull(dword full_tank_ship)
 
 function XDR_EnterCriticalShelter(int shelter_slot, dword shelter_ship, dword shelter_star)
 {
-    if(shelter_slot < 1 || shelter_slot > 3 || !shelter_ship || !shelter_star) exit;
+    if(shelter_slot < 1 || shelter_slot > 7 || !shelter_ship || !shelter_star) exit;
     XDR_CancelPickup(shelter_slot, shelter_ship);
     XDR_ClearBattleWait(shelter_slot);
     // A negative no-loot counter is a state-local flag: after critical solar
@@ -1136,9 +1137,9 @@ function XDR_FindMilitaryAttacker(dword military_ranger, dword military_star)
 
 function XDR_ClearBattleWait(int wait_clear_slot)
 {
-    if(wait_clear_slot < 1 || wait_clear_slot > 3) exit;
-    if(ArrayDim(xdr_route_slots) != 4) exit;
-    if(ArrayDim(xdr_route_orders) != 4) exit;
+    if(wait_clear_slot < 1 || wait_clear_slot > 7) exit;
+    if(ArrayDim(xdr_route_slots) != 8) exit;
+    if(ArrayDim(xdr_route_orders) != 8) exit;
     // These two legacy, otherwise unused per-slot arrays now hold the bounded
     // battle-wait coordinates without changing the persistent save schema.
     xdr_route_slots[wait_clear_slot] = 0;
@@ -1147,11 +1148,11 @@ function XDR_ClearBattleWait(int wait_clear_slot)
 
 function XDR_RecordSystemEntryPoint(int entry_slot, dword entry_ranger)
 {
-    if(entry_slot < 1 || entry_slot > 3) exit;
+    if(entry_slot < 1 || entry_slot > 7) exit;
     if(!entry_ranger) exit;
     if(ShipInHyperSpace(entry_ranger, 1) || ShipIsTakeoff(entry_ranger) || !ShipInNormalSpace(entry_ranger)) exit;
-    if(ArrayDim(xdr_route_slots) != 4) exit;
-    if(ArrayDim(xdr_route_orders) != 4) exit;
+    if(ArrayDim(xdr_route_slots) != 8) exit;
+    if(ArrayDim(xdr_route_orders) != 8) exit;
     // A ship materializes at a tactical jump point selected by the engine.
     // Keeping those exact arrival coordinates gives us a real, finite system
     // edge without inventing a radius or issuing temporary movement orders.
@@ -1184,13 +1185,13 @@ function XDR_BattleClearance(dword clearance_star, dword clearance_ignore_ship, 
 
 function XDR_OrderBattleWait(int wait_slot, dword wait_ranger)
 {
-    if(wait_slot < 1 || wait_slot > 3) exit;
+    if(wait_slot < 1 || wait_slot > 7) exit;
     if(!wait_ranger) exit;
     if(ShipInHyperSpace(wait_ranger, 1)) exit;
     if(ShipIsTakeoff(wait_ranger)) exit;
     if(!ShipInNormalSpace(wait_ranger)) exit;
-    if(ArrayDim(xdr_route_slots) != 4) exit;
-    if(ArrayDim(xdr_route_orders) != 4) exit;
+    if(ArrayDim(xdr_route_slots) != 8) exit;
+    if(ArrayDim(xdr_route_orders) != 8) exit;
     int wait_x = xdr_route_slots[wait_slot];
     int wait_y = xdr_route_orders[wait_slot];
     if(!wait_x && !wait_y)
@@ -1381,7 +1382,7 @@ function XDR_CancelPickup(int pickup_slot, dword pickup_ship)
 
 function XDR_StartMarkedPickup(int marked_pickup_slot, dword marked_pickup_ship, dword marked_pickup_item, int marked_pickup_force_logic)
 {
-    if(marked_pickup_slot < 1 || marked_pickup_slot > 3) exit;
+    if(marked_pickup_slot < 1 || marked_pickup_slot > 7) exit;
     if(!marked_pickup_ship || !marked_pickup_item) exit;
     if(ShipInHyperSpace(marked_pickup_ship, 1)) exit;
     if(ShipIsTakeoff(marked_pickup_ship)) exit;
@@ -1470,7 +1471,7 @@ function XDR_StartMarkedPickup(int marked_pickup_slot, dword marked_pickup_ship,
 function XDR_IsEjectedFuelItem(int ejected_slot, dword ejected_item)
 {
     result = 0;
-    if(ejected_slot < 1 || ejected_slot > 3 || !ejected_item) exit;
+    if(ejected_slot < 1 || ejected_slot > 7 || !ejected_item) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) exit;
     int ejected_item_id = Id(ejected_item);
     for(int ejected_index = 1; ejected_index <= 64; ejected_index = ejected_index + 1)
@@ -1541,10 +1542,10 @@ function XDR_SelectLoot(dword loot_ship, dword loot_star, int fuel_only)
 function XDR_SelectBattleEdgeLoot(int edge_slot, dword edge_ship, dword edge_star, int edge_ignore_cisterns)
 {
     result = 0;
-    if(edge_slot < 1 || edge_slot > 3) exit;
+    if(edge_slot < 1 || edge_slot > 7) exit;
     if(!edge_ship || !edge_star) exit;
-    if(ArrayDim(xdr_route_slots) != 4) exit;
-    if(ArrayDim(xdr_route_orders) != 4) exit;
+    if(ArrayDim(xdr_route_slots) != 8) exit;
+    if(ArrayDim(xdr_route_orders) != 8) exit;
     int edge_wait_x = xdr_route_slots[edge_slot];
     int edge_wait_y = xdr_route_orders[edge_slot];
     if(!edge_wait_x && !edge_wait_y) exit;
@@ -1639,7 +1640,7 @@ function XDR_ClearScavengedFuelTracking(int fuel_clear_slot)
 
 function XDR_SetReturnFuelNeed(int fuel_need_slot, int fuel_need_value)
 {
-    if(fuel_need_slot < 1 || fuel_need_slot > 3) exit;
+    if(fuel_need_slot < 1 || fuel_need_slot > 7) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) XDR_ResetScavengedFuelArrays();
     int fuel_need_marker = fuel_need_slot + 10;
     int fuel_need_free_index = 0;
@@ -1665,7 +1666,7 @@ function XDR_SetReturnFuelNeed(int fuel_need_slot, int fuel_need_value)
 function XDR_GetReturnFuelNeed(int fuel_get_slot)
 {
     result = -1;
-    if(fuel_get_slot < 1 || fuel_get_slot > 3) exit;
+    if(fuel_get_slot < 1 || fuel_get_slot > 7) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) exit;
     int fuel_get_marker = fuel_get_slot + 10;
     for(int fuel_get_index = 1; fuel_get_index <= 64; fuel_get_index = fuel_get_index + 1)
@@ -1679,7 +1680,7 @@ function XDR_GetReturnFuelNeed(int fuel_get_slot)
 function XDR_RecordDisplacedLoot(int displaced_slot, dword displaced_item)
 {
     result = 0;
-    if(displaced_slot < 1 || displaced_slot > 3 || !displaced_item) exit;
+    if(displaced_slot < 1 || displaced_slot > 7 || !displaced_item) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) XDR_ResetScavengedFuelArrays();
     int displaced_item_id = Id(displaced_item);
     if(displaced_item_id <= 1) exit;
@@ -1701,7 +1702,7 @@ function XDR_RecordDisplacedLoot(int displaced_slot, dword displaced_item)
 
 function XDR_ClearDisplacedLootId(int displaced_clear_slot, int displaced_clear_item_id)
 {
-    if(displaced_clear_slot < 1 || displaced_clear_slot > 3 || displaced_clear_item_id <= 1) exit;
+    if(displaced_clear_slot < 1 || displaced_clear_slot > 7 || displaced_clear_item_id <= 1) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) exit;
     for(int displaced_clear_index = 1; displaced_clear_index <= 64; displaced_clear_index = displaced_clear_index + 1)
     {
@@ -1715,7 +1716,7 @@ function XDR_ClearDisplacedLootId(int displaced_clear_slot, int displaced_clear_
 function XDR_HasDisplacedLoot(int displaced_has_slot, dword displaced_has_ship, dword displaced_has_star)
 {
     result = 0;
-    if(displaced_has_slot < 1 || displaced_has_slot > 3 || !displaced_has_ship || !displaced_has_star) exit;
+    if(displaced_has_slot < 1 || displaced_has_slot > 7 || !displaced_has_ship || !displaced_has_star) exit;
     if(ArrayDim(xdr_scavenged_fuel_slots) != 66 || ArrayDim(xdr_scavenged_fuel_item_ids) != 66) exit;
     for(int displaced_has_index = 1; displaced_has_index <= 64; displaced_has_index = displaced_has_index + 1)
     {
@@ -1741,7 +1742,7 @@ function XDR_HasDisplacedLoot(int displaced_has_slot, dword displaced_has_ship, 
 function XDR_SelectDisplacedLoot(int displaced_pick_slot, dword displaced_pick_ship, dword displaced_pick_star)
 {
     result = 0;
-    if(displaced_pick_slot < 1 || displaced_pick_slot > 3 || !displaced_pick_ship || !displaced_pick_star) exit;
+    if(displaced_pick_slot < 1 || displaced_pick_slot > 7 || !displaced_pick_ship || !displaced_pick_star) exit;
     dword displaced_pick_hook = ShipEqInSlot(displaced_pick_ship, t_CargoHook);
     if(!displaced_pick_hook) exit;
     int displaced_pick_hook_size = GetEquipmentStats(displaced_pick_hook, 0);
@@ -1779,7 +1780,7 @@ function XDR_SelectDisplacedLoot(int displaced_pick_slot, dword displaced_pick_s
 function XDR_SelectFuelCistern(int cistern_slot, dword cistern_ship, dword cistern_star)
 {
     result = 0;
-    if(cistern_slot < 1 || cistern_slot > 3 || !cistern_ship || !cistern_star) exit;
+    if(cistern_slot < 1 || cistern_slot > 7 || !cistern_ship || !cistern_star) exit;
     dword cistern_tank = ShipEqInSlot(cistern_ship, t_FuelTanks);
     dword cistern_hook = ShipEqInSlot(cistern_ship, t_CargoHook);
     if(!cistern_tank || !cistern_hook) exit;
@@ -1805,7 +1806,7 @@ function XDR_SelectFuelCistern(int cistern_slot, dword cistern_ship, dword ciste
 function XDR_EnsureFuelPickupSpace(int space_slot, dword space_ship, dword space_star, dword space_cistern)
 {
     result = 0;
-    if(space_slot < 1 || space_slot > 3 || !space_ship || !space_star || !space_cistern) exit;
+    if(space_slot < 1 || space_slot > 7 || !space_ship || !space_star || !space_cistern) exit;
     if(!ItemIn(space_cistern, space_star)) exit;
     int space_required = ItemSize(space_cistern) - ShipFreeSpace(space_ship);
     if(space_required <= 0)
@@ -1858,7 +1859,7 @@ function XDR_RecordScavengedFuel(int fuel_record_slot, dword fuel_record_item)
     if(!fuel_record_item) exit;
     int fuel_record_type = ItemType(fuel_record_item);
     if(fuel_record_type != t_Cistern && fuel_record_type != t_FuelTanks) exit;
-    if(fuel_record_slot < 1 || fuel_record_slot > 3) exit;
+    if(fuel_record_slot < 1 || fuel_record_slot > 7) exit;
     dword fuel_record_ship = IdToShip(xdr_ids[fuel_record_slot]);
     if(!fuel_record_ship || !ItemIn(fuel_record_item, fuel_record_ship)) exit;
     if(ShipInHyperSpace(fuel_record_ship, 1)) exit;
@@ -2078,7 +2079,7 @@ function XDR_SelectReturnPlace(int return_slot, dword return_ship, dword return_
 function XDR_HasFuelForReturn(int return_fuel_slot, dword return_fuel_ship, dword return_fuel_star)
 {
     result = 0;
-    if(return_fuel_slot < 1 || return_fuel_slot > 3 || !return_fuel_ship || !return_fuel_star) exit;
+    if(return_fuel_slot < 1 || return_fuel_slot > 7 || !return_fuel_ship || !return_fuel_star) exit;
     int return_fuel_need = XDR_GetReturnFuelNeed(return_fuel_slot);
     if(return_fuel_need < 0)
     {
@@ -2092,7 +2093,7 @@ function XDR_HasFuelForReturn(int return_fuel_slot, dword return_fuel_ship, dwor
 function XDR_PrepareNextLoot(int prepare_slot, dword prepare_ship, dword prepare_star)
 {
     result = 0;
-    if(prepare_slot < 1 || prepare_slot > 3 || !prepare_ship || !prepare_star) exit;
+    if(prepare_slot < 1 || prepare_slot > 7 || !prepare_ship || !prepare_star) exit;
     if(xdr_pending_item_ids[prepare_slot] > 1) exit;
     int prepare_has_return_fuel = XDR_HasFuelForReturn(prepare_slot, prepare_ship, prepare_star);
     dword prepare_item = 0;
@@ -2132,7 +2133,7 @@ function XDR_PrepareNextLoot(int prepare_slot, dword prepare_ship, dword prepare
 function XDR_PrepareRecoveryFuel(int recovery_slot, dword recovery_ship, dword recovery_star)
 {
     result = 0;
-    if(recovery_slot < 1 || recovery_slot > 3 || !recovery_ship || !recovery_star) exit;
+    if(recovery_slot < 1 || recovery_slot > 7 || !recovery_ship || !recovery_star) exit;
     if(xdr_pending_item_ids[recovery_slot] > 1) exit;
     int recovery_has_return_fuel = XDR_HasFuelForReturn(recovery_slot, recovery_ship, recovery_star);
     dword recovery_item = 0;
@@ -2295,14 +2296,14 @@ function XDR_TestSpawnStalker()
 {
     if(!xdr_test_mode || !xdr_test_spawn_stalker) exit;
     xdr_test_spawn_stalker = 0;
-    if(!xdr_initialized || ArrayDim(xdr_ids) != 4 || ArrayDim(xdr_due_turns) != 4 || ArrayDim(xdr_ids) != ArrayDim(xdr_due_turns))
+    if(!xdr_initialized || ArrayDim(xdr_ids) != 8 || ArrayDim(xdr_due_turns) != 8 || ArrayDim(xdr_ids) != ArrayDim(xdr_due_turns))
     {
         xdr_test_last_event = 'спавн сталкера не удался: хранилище не готово';
         exit;
     }
 
     int stalker_slot = 0;
-    for(int stalker_slot_index = 1; stalker_slot_index <= 3; stalker_slot_index = stalker_slot_index + 1)
+    for(int stalker_slot_index = 1; stalker_slot_index <= 7; stalker_slot_index = stalker_slot_index + 1)
     {
         if(xdr_ids[stalker_slot_index] == 0 && xdr_due_turns[stalker_slot_index] <= CurTurn())
         {
@@ -2312,7 +2313,7 @@ function XDR_TestSpawnStalker()
     }
     if(!stalker_slot)
     {
-        xdr_test_last_event = 'спавн сталкера не удался: все три слота заняты';
+        xdr_test_last_event = 'спавн сталкера не удался: все семь слотов заняты';
         exit;
     }
 
@@ -2443,7 +2444,7 @@ function XDR_TestQuickScenario()
         }
 
         int quick_free_slot = 0;
-        for(int quick_slot_probe = 1; quick_slot_probe <= 3; quick_slot_probe = quick_slot_probe + 1)
+        for(int quick_slot_probe = 1; quick_slot_probe <= 7; quick_slot_probe = quick_slot_probe + 1)
         {
             if(xdr_ids[quick_slot_probe] == 0 && xdr_due_turns[quick_slot_probe] <= CurTurn())
             {
@@ -2453,7 +2454,7 @@ function XDR_TestQuickScenario()
         }
         if(!quick_free_slot)
         {
-            XDR_TestQuickFail('быстрый тест отменён: все три слота специалистов заняты');
+            XDR_TestQuickFail('быстрый тест отменён: все семь слотов специалистов заняты');
             exit;
         }
 
@@ -2554,7 +2555,7 @@ function XDR_TestQuickScenario()
         }
 
         int quick_slot = xdr_test_quick_slot;
-        if(quick_slot < 1 || quick_slot > 3 || xdr_ids[quick_slot] != 0)
+        if(quick_slot < 1 || quick_slot > 7 || xdr_ids[quick_slot] != 0)
         {
             XDR_TestQuickFail('быстрый тест отменён: подготовленный слот уже занят');
             exit;
@@ -2734,7 +2735,7 @@ function XDR_TestQuickScenario()
     if(xdr_test_quick_stage == 4)
     {
         int quick_finish_slot = xdr_test_quick_slot;
-        if(quick_finish_slot < 1 || quick_finish_slot > 3)
+        if(quick_finish_slot < 1 || quick_finish_slot > 7)
         {
             XDR_TestQuickFail('быстрый тест завершён без активного слота');
             exit;
@@ -2762,8 +2763,8 @@ function XDR_Recruit()
         xdr_next_recruit_turn = CurTurn() + 5;
         exit;
     }
-    if(ArrayDim(xdr_ids) != 4) exit;
-    if(ArrayDim(xdr_due_turns) != 4) exit;
+    if(ArrayDim(xdr_ids) != 8) exit;
+    if(ArrayDim(xdr_due_turns) != 8) exit;
     if(ArrayDim(xdr_ids) != ArrayDim(xdr_due_turns)) exit;
     int recruit_base_count = XDR_CountPirateBases();
     if(recruit_base_count <= 0)
@@ -2775,17 +2776,19 @@ function XDR_Recruit()
     xdr_next_recruit_turn = CurTurn() + XDR_ConfigInt(1, 100);
     if(xdr_test_mode) xdr_next_recruit_turn = CurTurn() + 5;
     int recruit_slot = 0;
-    int recruit_max_slots = XDR_ConfigInt(3, 3);
-    if(xdr_test_mode && xdr_test_force_recruit) recruit_max_slots = 3;
-    for(int recruit_slot_index = 1; recruit_slot_index <= recruit_max_slots; recruit_slot_index = recruit_slot_index + 1)
+    // Key 3 remains capped at three for scripts cached in older saves.
+    int recruit_max_slots = XDR_ConfigInt(7, 3);
+    if(xdr_test_mode && xdr_test_force_recruit) recruit_max_slots = 7;
+    if(recruit_max_slots <= 0) exit;
+    int recruit_active = 0;
+    for(int recruit_slot_index = 1; recruit_slot_index <= 7; recruit_slot_index = recruit_slot_index + 1)
     {
-        if(xdr_ids[recruit_slot_index] == 0 && xdr_due_turns[recruit_slot_index] <= CurTurn())
-        {
+        // Count all active slots even when the player lowered the limit.
+        if(xdr_ids[recruit_slot_index] > 1) recruit_active = recruit_active + 1;
+        if(!recruit_slot && xdr_ids[recruit_slot_index] == 0 && xdr_due_turns[recruit_slot_index] <= CurTurn())
             recruit_slot = recruit_slot_index;
-            break;
-        }
     }
-    if(!recruit_slot) exit;
+    if(!recruit_slot || recruit_active >= recruit_max_slots) exit;
     int recruit_roll = Rnd(1, 100);
     if(xdr_test_mode && xdr_test_force_recruit) recruit_roll = 1;
     if(recruit_roll > XDR_ConfigInt(2, 10) && !xdr_test_mode) exit;
@@ -2803,8 +2806,7 @@ function XDR_Recruit()
     dword recruit_candidate = GalaxyRangers(recruit_ranger_index);
     xdr_test_force_recruit = 0;
     if(!XDR_SlotEligible(recruit_candidate)) exit;
-    int recruit_already_specialist = xdr_ids[1] == Id(recruit_candidate) || xdr_ids[2] == Id(recruit_candidate) || xdr_ids[3] == Id(recruit_candidate);
-    if(recruit_already_specialist) exit;
+    if(XDR_SlotByShip(recruit_candidate) > 0) exit;
     dword recruit_star = XDR_CurrentStar(recruit_candidate);
     if(!XDR_BuildRouteToBase(recruit_slot, recruit_candidate, recruit_star)) exit;
 
@@ -4421,6 +4423,7 @@ function XDR_ProcessSlotImmediate(int immediate_slot)
     // every inner galaxy scan and could turn a fast decision into a heavy tick.
     // BigGalaxy has a much larger star set, so keep at most two bookkeeping
     // passes there. Vanilla-sized galaxies retain the original six-pass cap.
+    if(xdr_ids[immediate_slot] <= 1) exit;
     int immediate_pass_limit = 6;
     if(GalaxyStars() > 100) immediate_pass_limit = 2;
     int immediate_id_1 = xdr_ids[immediate_slot];
@@ -4454,28 +4457,13 @@ function XDR_ProcessSlotImmediate(int immediate_slot)
     XDR_ProcessSlot(immediate_slot);
 }
 
-function XDR_ResetIdentityArrays()
-{
-    xdr_old_factions = newarray(1);
-    xdr_old_names = newarray(1);
-    ArrayClear(xdr_old_factions);
-    ArrayClear(xdr_old_names);
-    for(int identity_slot = 1; identity_slot <= 3; identity_slot = identity_slot + 1)
-    {
-        ArrayAdd(xdr_old_factions, '');
-        ArrayAdd(xdr_old_names, '');
-    }
-}
-
 function XDR_DisableIncompatibleStorage()
 {
-    // XenoDomRangers has no save migrations before its first stable release.
-    // If an experimental save contains another schema, release only resolvable
-    // ships and disable this save instead of interpreting old arrays as current
-    // state or silently reinitializing them under still-masked NPCs.
-    if(ArrayDim(xdr_ids) == 4)
+    // Release resolvable ships without reading beyond the known IDs.
+    if(ArrayDim(xdr_ids) == 4 || ArrayDim(xdr_ids) == 8)
     {
-        for(int incompatible_slot = 1; incompatible_slot <= 3; incompatible_slot = incompatible_slot + 1)
+        int incompatible_bound = ArrayDim(xdr_ids);
+        for(int incompatible_slot = 1; incompatible_slot < incompatible_bound; incompatible_slot = incompatible_slot + 1)
         {
             if(xdr_ids[incompatible_slot] <= 1) continue;
             dword incompatible_ship = IdToShip(xdr_ids[incompatible_slot]);
@@ -4486,6 +4474,55 @@ function XDR_DisableIncompatibleStorage()
     }
     XDR_NativeReset();
     xdr_disabled = 1;
+}
+
+function XDR_ValidSlots(int expected_size)
+{
+    result = 0;
+    if(ArrayDim(xdr_ids) != expected_size) exit;
+    if(ArrayDim(xdr_states) != expected_size) exit;
+    if(ArrayDim(xdr_home_base_ids) != expected_size) exit;
+    if(ArrayDim(xdr_target_star_ids) != expected_size) exit;
+    if(ArrayDim(xdr_series) != expected_size) exit;
+    if(ArrayDim(xdr_due_turns) != expected_size) exit;
+    if(ArrayDim(xdr_phase_turns) != expected_size) exit;
+    if(ArrayDim(xdr_pending_item_ids) != expected_size) exit;
+    if(ArrayDim(xdr_pending_since) != expected_size) exit;
+    if(ArrayDim(xdr_no_loot_counts) != expected_size) exit;
+    if(ArrayDim(xdr_threat_counts) != expected_size) exit;
+    if(ArrayDim(xdr_old_owners) != expected_size) exit;
+    if(ArrayDim(xdr_old_standings) != expected_size) exit;
+    if(ArrayDim(xdr_old_no_targets) != expected_size) exit;
+    if(ArrayDim(xdr_ghost_flags) != expected_size) exit;
+    if(ArrayDim(xdr_visual_flags) != expected_size) exit;
+    if(ArrayDim(xdr_charge_expire_turns) != expected_size) exit;
+    if(ArrayDim(xdr_last_hull_damage) != expected_size) exit;
+    if(ArrayDim(xdr_return_place_ids) != expected_size) exit;
+    if(ArrayDim(xdr_return_kinds) != expected_size) exit;
+    if(ArrayDim(xdr_release_flags) != expected_size) exit;
+    if(ArrayDim(xdr_dialog_markers) != expected_size) exit;
+    if(ArrayDim(xdr_old_factions) != expected_size) exit;
+    if(ArrayDim(xdr_old_names) != expected_size) exit;
+    if(ArrayDim(xdr_route_slots) != expected_size) exit;
+    if(ArrayDim(xdr_route_orders) != expected_size) exit;
+    if(ArrayDim(xdr_route_star_ids) != expected_size) exit;
+    result = 1;
+}
+
+function XDR_AppendSpecialists(int first_slot)
+{
+    for(int init_slot = first_slot; init_slot <= 7; init_slot = init_slot + 1)
+    {
+        ArrayAdd(xdr_ids, 0); ArrayAdd(xdr_states, 0); ArrayAdd(xdr_home_base_ids, 0); ArrayAdd(xdr_target_star_ids, 0);
+        ArrayAdd(xdr_series, -1); ArrayAdd(xdr_due_turns, CurTurn()); ArrayAdd(xdr_phase_turns, 0); ArrayAdd(xdr_pending_item_ids, 0);
+        ArrayAdd(xdr_pending_since, 0); ArrayAdd(xdr_no_loot_counts, 0); ArrayAdd(xdr_threat_counts, 0); ArrayAdd(xdr_old_owners, 0);
+        ArrayAdd(xdr_old_standings, 0); ArrayAdd(xdr_old_no_targets, 0); ArrayAdd(xdr_ghost_flags, 0); ArrayAdd(xdr_visual_flags, 0);
+        ArrayAdd(xdr_charge_expire_turns, 0); ArrayAdd(xdr_last_hull_damage, 0); ArrayAdd(xdr_return_place_ids, 0); ArrayAdd(xdr_return_kinds, 0);
+        ArrayAdd(xdr_release_flags, 0);
+        ArrayAdd(xdr_dialog_markers, 0);
+        ArrayAdd(xdr_old_factions, ''); ArrayAdd(xdr_old_names, '');
+        ArrayAdd(xdr_route_slots, 0); ArrayAdd(xdr_route_orders, 0); ArrayAdd(xdr_route_star_ids, 0);
+    }
 }
 
 function XDR_InitStorage()
@@ -4505,7 +4542,9 @@ function XDR_InitStorage()
     xdr_old_owners = newarray(1);
     xdr_old_standings = newarray(1);
     xdr_old_no_targets = newarray(1);
-    XDR_ResetIdentityArrays();
+    xdr_old_factions = newarray(1);
+    xdr_old_names = newarray(1);
+    ArrayClear(xdr_old_factions); ArrayClear(xdr_old_names);
     xdr_ghost_flags = newarray(1);
     xdr_visual_flags = newarray(1);
     xdr_charge_expire_turns = newarray(1);
@@ -4514,7 +4553,10 @@ function XDR_InitStorage()
     xdr_return_kinds = newarray(1);
     xdr_release_flags = newarray(1);
     xdr_dialog_markers = newarray(1);
-    XDR_ResetRouteArrays();
+    xdr_route_slots = newarray(1);
+    xdr_route_orders = newarray(1);
+    xdr_route_star_ids = newarray(1);
+    ArrayClear(xdr_route_slots); ArrayClear(xdr_route_orders); ArrayClear(xdr_route_star_ids);
     XDR_ResetScavengedFuelArrays();
     ArrayClear(xdr_ids); ArrayClear(xdr_states); ArrayClear(xdr_home_base_ids); ArrayClear(xdr_target_star_ids);
     ArrayClear(xdr_series); ArrayClear(xdr_due_turns); ArrayClear(xdr_phase_turns); ArrayClear(xdr_pending_item_ids);
@@ -4522,17 +4564,8 @@ function XDR_InitStorage()
     ArrayClear(xdr_old_standings); ArrayClear(xdr_old_no_targets); ArrayClear(xdr_ghost_flags); ArrayClear(xdr_visual_flags);
     ArrayClear(xdr_charge_expire_turns); ArrayClear(xdr_last_hull_damage); ArrayClear(xdr_return_place_ids); ArrayClear(xdr_return_kinds);
     ArrayClear(xdr_release_flags); ArrayClear(xdr_dialog_markers);
-    for(int init_slot = 1; init_slot <= 3; init_slot = init_slot + 1)
-    {
-        ArrayAdd(xdr_ids, 0); ArrayAdd(xdr_states, 0); ArrayAdd(xdr_home_base_ids, 0); ArrayAdd(xdr_target_star_ids, 0);
-        ArrayAdd(xdr_series, -1); ArrayAdd(xdr_due_turns, CurTurn()); ArrayAdd(xdr_phase_turns, 0); ArrayAdd(xdr_pending_item_ids, 0);
-        ArrayAdd(xdr_pending_since, 0); ArrayAdd(xdr_no_loot_counts, 0); ArrayAdd(xdr_threat_counts, 0); ArrayAdd(xdr_old_owners, 0);
-        ArrayAdd(xdr_old_standings, 0); ArrayAdd(xdr_old_no_targets, 0); ArrayAdd(xdr_ghost_flags, 0); ArrayAdd(xdr_visual_flags, 0);
-        ArrayAdd(xdr_charge_expire_turns, 0); ArrayAdd(xdr_last_hull_damage, 0); ArrayAdd(xdr_return_place_ids, 0); ArrayAdd(xdr_return_kinds, 0);
-        ArrayAdd(xdr_release_flags, 0);
-        ArrayAdd(xdr_dialog_markers, 0);
-    }
-    xdr_schema_version = 6;
+    XDR_AppendSpecialists(1);
+    xdr_schema_version = 7;
     xdr_initialized = 1;
     xdr_next_recruit_turn = CurTurn() + XDR_ConfigInt(1, 100);
     if(xdr_test_mode) xdr_next_recruit_turn = CurTurn() + 5;
@@ -4556,17 +4589,14 @@ if(!xdr_initialized)
     if(!xdr_test_mode) exit;
 }
 
-if(xdr_schema_version != 6)
+// A script refresh may retain the previous three-slot storage.
+// Validate every column before appending. The fuel record pool is independent.
+if(xdr_schema_version == 6 && XDR_ValidSlots(4))
 {
-    XDR_DisableIncompatibleStorage();
-    exit;
+    XDR_AppendSpecialists(4);
+    xdr_schema_version = 7;
 }
-
-if(ArrayDim(xdr_ids) != 4 || ArrayDim(xdr_states) != 4 || ArrayDim(xdr_home_base_ids) != 4 ||
-   ArrayDim(xdr_target_star_ids) != 4 || ArrayDim(xdr_series) != 4 || ArrayDim(xdr_due_turns) != 4 ||
-   ArrayDim(xdr_old_factions) != 4 || ArrayDim(xdr_old_names) != 4 ||
-   ArrayDim(xdr_dialog_markers) != 4 ||
-   ArrayDim(xdr_route_slots) != 4 || ArrayDim(xdr_route_orders) != 4 || ArrayDim(xdr_route_star_ids) != 4)
+if(xdr_schema_version != 7 || !XDR_ValidSlots(8))
 {
     XDR_DisableIncompatibleStorage();
     exit;
@@ -4575,12 +4605,15 @@ if(ArrayDim(xdr_ids) != 4 || ArrayDim(xdr_states) != 4 || ArrayDim(xdr_home_base
 if(xdr_test_mode && xdr_test_spawn_stalker) XDR_TestSpawnStalker();
 if(xdr_test_mode && xdr_test_quick_stage != 0) XDR_TestQuickScenario();
 
-if(xdr_test_mode && xdr_test_release_all && ArrayDim(xdr_release_flags) == 4)
+if(xdr_test_mode && xdr_test_release_all && ArrayDim(xdr_release_flags) == 8)
 {
-    int release_live_count = (xdr_ids[1] > 1) + (xdr_ids[2] > 1) + (xdr_ids[3] > 1);
-    if(xdr_ids[1] > 1) xdr_release_flags[1] = 1;
-    if(xdr_ids[2] > 1) xdr_release_flags[2] = 1;
-    if(xdr_ids[3] > 1) xdr_release_flags[3] = 1;
+    int release_live_count = 0;
+    for(int release_index = 1; release_index <= 7; release_index = release_index + 1)
+    {
+        if(xdr_ids[release_index] <= 1) continue;
+        xdr_release_flags[release_index] = 1;
+        release_live_count = release_live_count + 1;
+    }
     if(!release_live_count)
     {
         xdr_test_release_all = 0;
@@ -4593,5 +4626,9 @@ if(xdr_test_mode && xdr_test_release_all && ArrayDim(xdr_release_flags) == 4)
 XDR_ProcessSlotImmediate(1);
 XDR_ProcessSlotImmediate(2);
 XDR_ProcessSlotImmediate(3);
+XDR_ProcessSlotImmediate(4);
+XDR_ProcessSlotImmediate(5);
+XDR_ProcessSlotImmediate(6);
+XDR_ProcessSlotImmediate(7);
 
 XDR_Recruit();

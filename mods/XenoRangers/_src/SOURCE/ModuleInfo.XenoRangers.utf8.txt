@@ -6,8 +6,8 @@ Priority=1
 Section=XenoMods
 SectionEng=XenoMods
 Languages=Rus
-SmallDescription=Сбалансированные новые рейнджеры с исправленными диалогами и защитой ГТУ 1
-FullDescription=XenoRangers - переработанная редакция ZelRangers: обновлённый русский текст, согласованные Lang.txt и Lang.dat, более строгий сбалансированный сценарий и устранённое зависание RandomWeapon при ГТУ 1. Несовместим с ZelRangers и XenoRangersOriginalBalance.
+SmallDescription=Настраиваемые рейнджеры с балансом XenoRangers или ZelRangers
+FullDescription=Выбирайте баланс, цены и бонусы развития, сроки найма и оснащение в «Настройках модов». Сохранены обновлённые диалоги и исправление зависания при ГТУ 1. Для настройки нужен XenoNativeLoader из сборки 1.3.0.
 
-SmallDescriptionEng=Rebalanced new rangers with fixed dialogs and a GTL 1 safeguard
-FullDescriptionEng=XenoRangers is a revised edition of ZelRangers with updated Russian text, synchronized Lang.txt and Lang.dat, a stricter rebalanced scenario, and a fix for the RandomWeapon hang at GTL 1. Incompatible with ZelRangers and XenoRangersOriginalBalance.
+SmallDescriptionEng=Customizable rangers with XenoRangers or ZelRangers balance
+FullDescriptionEng=Choose a balance profile and adjust recruitment, equipment, prices and bonuses in Mod Settings. Includes revised Russian dialogs and the GTL 1 fix. Requires the loader bundled with XenoMods 1.3.0.

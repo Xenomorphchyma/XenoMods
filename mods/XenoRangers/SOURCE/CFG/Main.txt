@@ -1,0 +1,12 @@
+Data ^{
+    Script ^{
+        Mod_ZelRangers=1,Script.Mod_ZelRangers
+    }
+    ScriptLibs ^{
+        Mod_ZelRangers=XenoRangersNative
+        XenoRangersNative ^{
+            Path=Mods\XenoMods\XenoRangers\Native\XenoRangers.XenoPlugin.dll
+            XenoRangers_GetConfigInt=int,XenoRangers_GetConfigInt,int
+        }
+    }
+}

@@ -12,12 +12,12 @@ namespace {
 constexpr int kSlotsPerPage = 8;
 constexpr int kMaxCandidates = 4096;
 constexpr int kPageNumberLabelCount = 16;
-constexpr int kPrevX = 471;
-constexpr int kNextX = 532;
-constexpr int kArrowY = 519;
+constexpr int kPrevX = 402 + 72;
+constexpr int kNextX = 402 + 128;
+constexpr int kArrowY = 514 + 15;
 constexpr int kPrevWidth = 21;
-constexpr int kNextWidth = 20;
-constexpr int kArrowHeight = 36;
+constexpr int kNextWidth = 21;
+constexpr int kArrowHeight = 19;
 
 const BYTE kRefreshSignature[] = {
     0x55, 0x8b, 0xec, 0x83, 0xc4, 0xb8, 0x33, 0xd2,
@@ -804,7 +804,7 @@ BOOL CALLBACK FindGameWindow(HWND window, LPARAM data) {
 
 DWORD WINAPI WindowInstallerThread(void*) {
     LogLine(
-        L"runtime 1.2.0 loaded; paging controls stay visible in empty, single-page, and multi-page hangars; arrows are half-gap aligned to the page number; vanilla ranger info positioning is untouched and its InfoPanel layer stays above paging; matching state 2 records remain stable; signatures resolved dynamically; profile=%s; refresh-rva=0x%08x; current-rva=0x%08x",
+        L"runtime 1.3.0 loaded; paging controls stay visible in empty, single-page, and multi-page hangars; stock PanelFilm2 arrows; vanilla ranger info positioning is untouched and its InfoPanel layer stays above paging; matching state 2 records remain stable; signatures resolved dynamically; profile=%s; refresh-rva=0x%08x; current-rva=0x%08x",
         gRuntimeProfile,
         static_cast<unsigned>(gRefreshAddress - reinterpret_cast<uintptr_t>(gBase)),
         static_cast<unsigned>(gGetCurrentAddress - reinterpret_cast<uintptr_t>(gBase)));

@@ -22,10 +22,7 @@ ML ^{
                 Name=PanelDown
             }
             Panel ^{
-                // Stock FormUnknown2 arrows with a transparent 1px frame: the
-                // scaled UI samples across texture edges, so the bare images
-                // bled their semi-transparent flat side onto the tip. Pos is
-                // shifted by the frame so the arrows stay where they were.
+                // PanelFilm2 uses a 21x19 canvas with 17x17 visible pixels.
                 GraphButton ^{
                     Active=True
                     ImageDisable=GI,Bm.XenoHangarPaging.PrevH
@@ -36,8 +33,8 @@ ML ^{
                     KindHit=Rect
                     MouseBlocking=True
                     Name=HangarPagePrev
-                    Pos=68,4,8
-                    Size=23,38
+                    Pos=72,15,8
+                    Size=21,19
                     Style=Style.GB.SoundNormal
                 }
                 GraphButton ^{
@@ -50,8 +47,8 @@ ML ^{
                     KindHit=Rect
                     MouseBlocking=True
                     Name=HangarPageNext
-                    Pos=129,4,8
-                    Size=22,38
+                    Pos=128,15,8
+                    Size=21,19
                     Style=Style.GB.SoundNormal
                 }
                 Image ^{

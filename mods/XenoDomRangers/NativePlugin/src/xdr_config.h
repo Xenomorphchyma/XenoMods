@@ -4,6 +4,7 @@
 
 namespace xdr
 {
+    constexpr int kSpecialistLimit = 7;
     struct UserConfig
     {
         int recruitmentCheckTurns = 100;
@@ -33,7 +34,7 @@ namespace xdr
     {
         visit(L"Recruitment", L"CheckIntervalTurns", c.recruitmentCheckTurns, 10, 1000);
         visit(L"Recruitment", L"ChancePercent", c.recruitmentChancePercent, 0, 100);
-        visit(L"Recruitment", L"MaximumSpecialists", c.maximumSpecialists, 0, 3);
+        visit(L"Recruitment", L"MaximumSpecialists", c.maximumSpecialists, 0, kSpecialistLimit);
         visit(L"Recruitment", L"MinimumFreeCargo", c.minimumFreeCargo, 0, 500);
         visit(L"Recruitment", L"MaximumHullDamage", c.maximumRecruitHullDamage, 0, 90);
         visit(L"Recruitment", L"ReplacementDelayTurns", c.replacementDelayTurns, 0, 10000);

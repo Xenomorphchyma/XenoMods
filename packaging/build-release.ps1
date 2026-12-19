@@ -10,7 +10,9 @@ param(
     [string]$OutputDirectory = 'dist',
 
     [Parameter()]
-    [switch]$Split
+    [switch]$Split,
+
+    [switch]$Numbered
 )
 
 $ErrorActionPreference = 'Stop'
@@ -26,6 +28,13 @@ $manifestPath = Join-Path $distRoot ('XenoMods-' + $Version + '.manifest.json')
 $shaPath = Join-Path $distRoot ('XenoMods-' + $Version + '.sha256')
 $backgroundArchivePath = Join-Path $distRoot ('XenoBackgrounds-' + $Version + '.zip')
 $loaderArchivePath = Join-Path $distRoot ("$($config.loader.name)-$($config.loader.version).zip")
+
+if ($Numbered) {
+    if (!$Split) { throw '-Numbered requires -Split' }
+    $archivePath = Join-Path $distRoot ('01-' + (Split-Path -Leaf $archivePath))
+    $backgroundArchivePath = Join-Path $distRoot ('02-' + (Split-Path -Leaf $backgroundArchivePath))
+    $loaderArchivePath = Join-Path $distRoot ('03-' + (Split-Path -Leaf $loaderArchivePath))
+}
 
 function Assert-WithinRepo([string]$Path) {
     $repoFull = [IO.Path]::GetFullPath($repoRoot).TrimEnd('\') + '\'
@@ -66,6 +75,18 @@ if (-not (Test-Path -LiteralPath $publicBuilder -PathType Leaf)) {
     throw "Public folder builder is missing: $publicBuilder"
 }
 & $publicBuilder -OutputRoot $bundleRoot | Out-Null
+
+if ($Numbered) {
+    # Keep repository-only files outside the game folder. Link to the release tag.
+    $readmePath = Join-Path $bundleRoot 'README.md'
+    $readme = [IO.File]::ReadAllText($readmePath)
+    $readme = $readme.Replace('](docs/images/', "](https://raw.githubusercontent.com/Xenomorphchyma/XenoMods/v$Version/docs/images/")
+    $readme = $readme.Replace('](developer-tools/', "](https://github.com/Xenomorphchyma/XenoMods/blob/v$Version/developer-tools/")
+    foreach ($folder in 'runtime','mods') {
+        $readme = $readme.Replace("]($folder/", "](https://github.com/Xenomorphchyma/XenoMods/tree/v$Version/$folder/")
+    }
+    [IO.File]::WriteAllText($readmePath,$readme,[Text.UTF8Encoding]::new($false))
+}
 
 $publicConfig = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'public-set.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $publicNames = @($publicConfig.mods | ForEach-Object name)
@@ -168,11 +189,12 @@ else {
     Write-ReleaseArchive $archivePath $files
 }
 
-$archiveHash = (Get-FileHash -LiteralPath $archivePath -Algorithm SHA256).Hash.ToLowerInvariant()
-[IO.File]::WriteAllText(
-    $shaPath,
-    ($archiveHash + '  ' + (Split-Path -Leaf $archivePath) + "`r`n"),
-    [Text.Encoding]::ASCII)
+$checksums = @(foreach ($zip in $archivePaths) {
+    $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
+    if ($zip -eq $archivePath) { $archiveHash = $hash }
+    $hash + '  ' + (Split-Path -Leaf $zip)
+})
+[IO.File]::WriteAllLines($shaPath, $checksums, [Text.Encoding]::ASCII)
 
 if (Test-Path -LiteralPath $workRoot) {
     Assert-WithinRepo $workRoot

@@ -33,7 +33,7 @@ jobs:
           }
       - name: Build archives
         shell: pwsh
-        run: ./packaging/build-release.ps1 -Version "${{ steps.version.outputs.value }}" -Split
+        run: ./packaging/build-release.ps1 -Version "${{ steps.version.outputs.value }}" -Split -Numbered
       - uses: actions/upload-artifact@v4
         with:
           name: XenoMods-${{ steps.version.outputs.value }}

@@ -8,7 +8,7 @@ param(
     # Rangers executables for the offline signature probe; the installed
     # Steam Rangers.exe is used when none are given and it exists.
     [string[]]$ProbeExecutables = @(),
-    # In the public repository also rebuild CFG\*.dat and DATA\Arrows.
+    # In the public repository also rebuild CFG\*.dat.
     [switch]$Resources
 )
 
@@ -75,8 +75,6 @@ $mainSource = Join-Path $sourceRoot 'Main.txt'
 $mainOutput = Join-Path $modRoot 'CFG\Main.dat'
 $cacheDataSource = Join-Path $sourceRoot 'CacheData.txt'
 $cacheDataOutput = Join-Path $modRoot 'CFG\CacheData.dat'
-$arrowSource = Join-Path $sourceRoot 'Assets\Arrows'
-$arrowOutput = Join-Path $modRoot 'DATA\Arrows'
 $moduleInfoSource = Join-Path $sourceRoot 'ModuleInfo.txt'
 $moduleInfoOutput = Join-Path $modRoot 'ModuleInfo.txt'
 $nativeManifestSource = Join-Path $sourceRoot 'XenoNativePlugin.ini'
@@ -123,13 +121,6 @@ if ($inPlace -and -not $Resources) {
     Get-Item -LiteralPath $runtimeOutput | Select-Object FullName, Length, LastWriteTime
     return
 }
-
-New-Item -ItemType Directory -Force -Path $arrowOutput | Out-Null
-$arrowPngs = @(Get-ChildItem -LiteralPath $arrowSource -Filter '*.png' -File | ForEach-Object FullName)
-if ($arrowPngs.Count -ne 8) { throw "Expected 8 arrow PNGs in $arrowSource, found $($arrowPngs.Count)." }
-# Type 0 (32-bit) keeps the padded arrows lossless; stock forms use it too.
-python -B $modkit convert png-gi @arrowPngs -o $arrowOutput --mode 0_32 --overwrite
-if ($LASTEXITCODE -ne 0) { throw "Arrow GI conversion failed: $LASTEXITCODE" }
 
 python -B $modkit dat encode $mainSource $mainOutput --overwrite
 if ($LASTEXITCODE -ne 0) { throw "Main.dat encode failed: $LASTEXITCODE" }

@@ -127,9 +127,16 @@ namespace
         host.configPath = L"test.ini";
         host.configGetInt = &TestConfigGetInt;
         xdr::UserConfig config;
+        Require(xdr::GetUserConfigValue(config, 7) == 3, "default recruitment limit changed");
         xdr::LoadUserConfig(&host, config);
         Require(xdr::GetUserConfigValue(config, 2) == 35, "recruitment chance config was not read");
-        Require(xdr::GetUserConfigValue(config, 3) == 3, "specialist limit was not clamped");
+        Require(xdr::GetUserConfigValue(config, 7) == 7, "specialist limit was not clamped");
+        for (int limit = 0; limit <= 7; ++limit)
+        {
+            config.maximumSpecialists = limit;
+            Require(xdr::GetUserConfigValue(config, 3) == (limit > 3 ? 3 : limit), "unsafe legacy limit");
+            Require(xdr::GetUserConfigValue(config, 7) == limit, "incorrect current limit");
+        }
         Require(xdr::GetUserConfigValue(config, 13) == 45, "salvage duration config was not read");
         Require(xdr::GetUserConfigValue(config, 20) == 700, "safe loot radius config was not read");
         Require(xdr::GetUserConfigValue(config, 23) == 800, "solar retreat radius config was not read");

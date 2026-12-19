@@ -30,7 +30,7 @@
     },
     {
       "name": "XenoHangarPaging",
-      "version": "1.2.0",
+      "version": "1.3.0",
       "includeInArchive": true
     },
     {
@@ -55,12 +55,7 @@
     },
     {
       "name": "XenoRangers",
-      "version": "snapshot-2026-08-25",
-      "includeInArchive": true
-    },
-    {
-      "name": "XenoRangersOriginalBalance",
-      "version": "snapshot-2026-08-25",
+      "version": "1.3.0",
       "includeInArchive": true
     },
     {
@@ -70,7 +65,7 @@
     },
     {
       "name": "XenoDomRangers",
-      "version": "2.3.0-native",
+      "version": "2.4.0-native",
       "includeInArchive": true
     },
     {

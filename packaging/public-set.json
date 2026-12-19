@@ -25,7 +25,7 @@
     },
     {
       "name": "XenoHangarPaging",
-      "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA", "XenoHangarPaging.Runtime.dll", "XenoNativePlugin.ini"]
+      "runtimeEntries": ["ModuleInfo.txt", "CFG", "XenoHangarPaging.Runtime.dll", "XenoNativePlugin.ini"]
     },
     {
       "name": "XenoZeroSignalQuest",
@@ -45,12 +45,7 @@
     },
     {
       "name": "XenoRangers",
-      "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA"],
-      "runtimeExcludes": ["CFG/Rus/Lang.txt"]
-    },
-    {
-      "name": "XenoRangersOriginalBalance",
-      "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA"],
+      "runtimeEntries": ["ModuleInfo.txt", "CFG", "DATA", "Native"],
       "runtimeExcludes": ["CFG/Rus/Lang.txt"]
     },
     {

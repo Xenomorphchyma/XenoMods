@@ -29,9 +29,10 @@ namespace
     const wchar_t* kPluginDescription =
         L"Native NPC chameleon runtime for XenoDomRangers";
 #endif
-    const wchar_t* kPluginVersion = L"2.3.0";
+    const wchar_t* kPluginVersion = L"2.4.0";
 
     constexpr size_t kMaxSessions = 8;
+    static_assert(kMaxSessions >= xdr::kSpecialistLimit, "One mask per active specialist");
     constexpr size_t kShipTypeOffset = 0x10;
     constexpr size_t kChameleonOffset = 0x461;
     constexpr size_t kChameleonSeriesOffset = 0x462;
@@ -661,7 +662,7 @@ extern "C" int __cdecl XenoDomRangers_SetNpcChameleon(
             session = FindOldestSession();
             if (session)
             {
-                // Eight slots are well above the public maximum of three. If a
+                // Eight slots cover seven specialists plus a spare. If a
                 // damaged script nevertheless leaks registrations, restore the
                 // oldest live object before recycling its slot.
                 if (session->ship && IsExpectedShip(session->ship, session->rangerType))

@@ -2,28 +2,29 @@
 function XDR_StateSlotByShip(dword state_checked_ship)
 {
     result = 0;
-    if(!state_checked_ship || ArrayDim(xdr_ids) != 4) exit;
+    if(!state_checked_ship || ArrayDim(xdr_ids) != 8) exit;
     int state_checked_id = Id(state_checked_ship);
-    if(xdr_ids[1] == state_checked_id) { result = 1; exit; }
-    if(xdr_ids[2] == state_checked_id) { result = 2; exit; }
-    if(xdr_ids[3] == state_checked_id) { result = 3; exit; }
+    for(int state_checked_index = 1; state_checked_index <= 7; state_checked_index = state_checked_index + 1)
+    {
+        if(xdr_ids[state_checked_index] == state_checked_id) { result = state_checked_index; exit; }
+    }
 }
 function XDR_StateIsMasked(dword state_checked_ship)
 {
     result = 0;
     int state_checked_slot = XDR_StateSlotByShip(state_checked_ship);
-    if(state_checked_slot > 0 && ArrayDim(xdr_ghost_flags) == 4) result = xdr_ghost_flags[state_checked_slot];
+    if(state_checked_slot > 0 && ArrayDim(xdr_ghost_flags) == 8) result = xdr_ghost_flags[state_checked_slot];
 }
 function XDR_StateDialogMarker(dword state_checked_ship)
 {
     result = 0;
     int state_checked_slot = XDR_StateSlotByShip(state_checked_ship);
-    if(state_checked_slot > 0 && ArrayDim(xdr_dialog_markers) == 4) result = xdr_dialog_markers[state_checked_slot];
+    if(state_checked_slot > 0 && ArrayDim(xdr_dialog_markers) == 8) result = xdr_dialog_markers[state_checked_slot];
 }
 function XDR_StateSetDialogMarker(dword state_checked_ship, int state_marker)
 {
     int state_checked_slot = XDR_StateSlotByShip(state_checked_ship);
-    if(state_checked_slot > 0 && ArrayDim(xdr_dialog_markers) == 4) xdr_dialog_markers[state_checked_slot] = state_marker;
+    if(state_checked_slot > 0 && ArrayDim(xdr_dialog_markers) == 8) xdr_dialog_markers[state_checked_slot] = state_marker;
 }
 function XDR_StateStopNpcOffense(dword state_npc_ship)
 {
