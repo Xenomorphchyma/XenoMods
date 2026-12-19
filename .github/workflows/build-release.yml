@@ -37,7 +37,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: XenoMods-${{ steps.version.outputs.value }}
-          path: |
-            dist/*.zip
-            dist/*.manifest.json
-            dist/*.sha256
+          # Publish only installable ZIPs. Keep manifests and checksums local.
+          path: dist/*.zip
+          if-no-files-found: error

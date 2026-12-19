@@ -444,8 +444,7 @@ HD на основе графики из КР2:ДП, улучшенной ней
 
 В русской версии игры найдите мод в категории **XenoMods**.
 Включите его вместе с оригинальным `ExpPilotBridge` и его зависимостью
-`UtilityFunctionsPack`. Если установлен прежний аддон `ExpPilotBridgeQHD`,
-включайте только одну версию аддона.
+`UtilityFunctionsPack`.
 
 ### XenoMusicFlow
 
