@@ -90,7 +90,7 @@ XenoMods работает с 32-битной версией `Rangers.exe` 2.1.25
 | `XenoEquipmentInflation` | Конфликтует с `EvoNoInflation`. |
 | `XenoRangers` | Русская версия игры. Отключите `ZelRangers` и старую отдельную редакцию `XenoRangersOriginalBalance`. Оба баланса доступны в настройках одного мода. |
 | `XenoZeroSignalQuest` | Конфликтует с `BlockTextQ`. |
-| `XenoPilotBridgeQHDFix` | Русская версия игры. Включите `ExpPilotBridge` и его зависимость `UtilityFunctionsPack`. Отключите прежний `ExpPilotBridgeQHD`. |
+| `XenoPilotBridgeQHDFix` | Русская версия игры. Включите `ExpPilotBridge` и его зависимость `UtilityFunctionsPack`. |
 | `XenoPBEngineFix` | Исправление действует только при использовании `PBEngine`. |
 | `XenoBG`, `XenoCoalitionBG`, `XenoStationsBG` | Для каждого выбранного мода отключите соответствующий оригинал — `KlaxonsBG`, `KlaxonsCoalitionBG` или `KlaxonsStationsBG`. |
 
