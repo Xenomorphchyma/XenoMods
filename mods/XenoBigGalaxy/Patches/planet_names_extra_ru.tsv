@@ -1,100 +1,1150 @@
-PlanetName/Fei	71	Элиари
-PlanetName/Fei	72	Иллэйна
-PlanetName/Fei	73	Аэлинис
-PlanetName/Fei	74	Умейра
-PlanetName/Fei	75	Эншали
-PlanetName/Fei	76	Иолента
-PlanetName/Fei	77	Андейла
-PlanetName/Fei	78	Эришай
-PlanetName/Fei	79	Омнили
-PlanetName/Fei	80	Айрелла
-PlanetName/Gaal	71	Наэли-о
-PlanetName/Gaal	72	Тиара-мун
-PlanetName/Gaal	73	Эллу-наи
-PlanetName/Gaal	74	Оора-ти
-PlanetName/Gaal	75	Лаани-фей
-PlanetName/Gaal	76	Иоон-эра
-PlanetName/Gaal	77	Маали-ну
-PlanetName/Gaal	78	Тэри-ая
-PlanetName/Gaal	79	Ууна-лей
-PlanetName/Gaal	80	Эари-ло
-PlanetName/Maloc	71	Гардуран
-PlanetName/Maloc	72	Рак Таргад
-PlanetName/Maloc	73	Заргудан
-PlanetName/Maloc	74	Кран Магур
-PlanetName/Maloc	75	Драгомар
-PlanetName/Maloc	76	Ран Гарад
-PlanetName/Maloc	77	Мардокан
-PlanetName/Maloc	78	Тур Багар
-PlanetName/Maloc	79	Карадун
-PlanetName/Maloc	80	Гранитар
-PlanetName/Peleng	71	Лихцара
-PlanetName/Peleng	72	Шархан
-PlanetName/Peleng	73	Эцилх
-PlanetName/Peleng	74	Рашхен
-PlanetName/Peleng	75	Цирхас
-PlanetName/Peleng	76	Лакшин
-PlanetName/Peleng	77	Зирцах
-PlanetName/Peleng	78	Эшхали
-PlanetName/Peleng	79	Грахц
-PlanetName/Peleng	80	Ицхаран
-PlanetName/People	71	Аврелия
-PlanetName/People	72	Каллисто
-PlanetName/People	73	Эридана
-PlanetName/People	74	Новатерра
-PlanetName/People	75	Океания
-PlanetName/People	76	Гесперия
-PlanetName/People	77	Лакония
-PlanetName/People	78	Аркадия
-PlanetName/People	79	Терция
-PlanetName/People	80	Валерия
-PlanetName/None	301	Абелия
-PlanetName/None	302	Бореал
-PlanetName/None	303	Веспера
-PlanetName/None	304	Гелиада
-PlanetName/None	305	Дельфира
-PlanetName/None	306	Элизион
-PlanetName/None	307	Жермина
-PlanetName/None	308	Зефира
-PlanetName/None	309	Иллария
-PlanetName/None	310	Кассида
-PlanetName/None	311	Люцера
-PlanetName/None	312	Меридия
-PlanetName/None	313	Нивея
-PlanetName/None	314	Орианта
-PlanetName/None	315	Персея
-PlanetName/None	316	Реалис
-PlanetName/None	317	Селена
-PlanetName/None	318	Талерия
-PlanetName/None	319	Урсина
-PlanetName/None	320	Фарос
-PlanetName/None	321	Хиония
-PlanetName/None	322	Церера
-PlanetName/None	323	Эврика
-PlanetName/None	324	Ювента
-PlanetName/None	325	Ясмира
-PlanetName/None	326	Актея
-PlanetName/None	327	Брисеида
-PlanetName/None	328	Валланис
-PlanetName/None	329	Гелиора
-PlanetName/None	330	Доралис
-PlanetName/None	331	Эстелла
-PlanetName/None	332	Инария
-PlanetName/None	333	Келания
-PlanetName/None	334	Лавиния
-PlanetName/None	335	Меланта
-PlanetName/None	336	Нарвия
-PlanetName/None	337	Офелия
-PlanetName/None	338	Праксия
-PlanetName/None	339	Ровена
-PlanetName/None	340	Солария
-PlanetName/None	341	Талос
-PlanetName/None	342	Утопия
-PlanetName/None	343	Фиорина
-PlanetName/None	344	Ахерон
-PlanetName/None	345	Пандора
-PlanetName/None	346	Кобол
-PlanetName/None	347	Эндор
-PlanetName/None	348	Солярис
-PlanetName/None	349	Миллер
-PlanetName/None	350	Орвилл
+PlanetName/Fei	1001	Элиари
+PlanetName/Fei	1002	Иллэйна
+PlanetName/Fei	1003	Аэлинис
+PlanetName/Fei	1004	Умейра
+PlanetName/Fei	1005	Эншали
+PlanetName/Fei	1006	Иолента
+PlanetName/Fei	1007	Андейла
+PlanetName/Fei	1008	Эришай
+PlanetName/Fei	1009	Омнили
+PlanetName/Fei	1010	Айрелла
+PlanetName/Fei	1011	Умпей
+PlanetName/Fei	1012	Эйнали
+PlanetName/Fei	1013	Иргалан
+PlanetName/Fei	1014	Ошмэй
+PlanetName/Fei	1015	Айндиш
+PlanetName/Fei	1016	Эттиман
+PlanetName/Fei	1017	Элланко
+PlanetName/Fei	1018	Ундайри
+PlanetName/Fei	1019	Олийм
+PlanetName/Fei	1020	Альгени
+PlanetName/Fei	1021	Илленай
+PlanetName/Fei	1022	Уштим
+PlanetName/Fei	1023	Эгландор
+PlanetName/Fei	1024	Онейк
+PlanetName/Fei	1025	Ильтана
+PlanetName/Fei	1026	Андамей
+PlanetName/Fei	1027	Эммикаль
+PlanetName/Fei	1028	Ахтай
+PlanetName/Fei	1029	Унжали
+PlanetName/Fei	1030	Итлак
+PlanetName/Fei	1031	Ортейш
+PlanetName/Fei	1032	Андаол
+PlanetName/Fei	1033	Илгаруун
+PlanetName/Fei	1034	Эшайла
+PlanetName/Fei	1035	Уммель
+PlanetName/Fei	1036	Энданак
+PlanetName/Fei	1037	Амилай
+PlanetName/Fei	1038	Ойлени
+PlanetName/Fei	1039	Угдариш
+PlanetName/Fei	1040	Иннай
+PlanetName/Fei	1041	Айлитон
+PlanetName/Fei	1042	Эврим
+PlanetName/Fei	1043	Этинго
+PlanetName/Fei	1044	Алинней
+PlanetName/Fei	1045	Урмадак
+PlanetName/Fei	1046	Оншала
+PlanetName/Fei	1047	Этлиан
+PlanetName/Fei	1048	Агдиш
+PlanetName/Fei	1049	Инельтай
+PlanetName/Fei	1050	Эйрмунд
+PlanetName/Fei	1051	Улладан
+PlanetName/Fei	1052	Имгей
+PlanetName/Fei	1053	Эртинна
+PlanetName/Fei	1054	Ижманак
+PlanetName/Fei	1055	Айнделир
+PlanetName/Fei	1056	Опрай
+PlanetName/Fei	1057	Эмлонта
+PlanetName/Fei	1058	Иллингаш
+PlanetName/Fei	1059	Амьян
+PlanetName/Fei	1060	Уклайна
+PlanetName/Fei	1061	Эгнион
+PlanetName/Fei	1062	Ингира
+PlanetName/Fei	1063	Аллейн
+PlanetName/Fei	1064	Ондилий
+PlanetName/Fei	1065	Эссакул
+PlanetName/Fei	1066	Идельма
+PlanetName/Fei	1067	Энайш
+PlanetName/Fei	1068	Агроней
+PlanetName/Fei	1069	Уммиад
+PlanetName/Fei	1070	Ильшаро
+PlanetName/Fei	1071	Эйтала
+PlanetName/Fei	1072	Аманидон
+PlanetName/Fei	1073	Унгай
+PlanetName/Fei	1074	Иттинель
+PlanetName/Fei	1075	Эткира
+PlanetName/Fei	1076	Онмелай
+PlanetName/Fei	1077	Эшундар
+PlanetName/Fei	1078	Армий
+PlanetName/Fei	1079	Айлонта
+PlanetName/Fei	1080	Ингма
+PlanetName/Fei	1081	Уллейри
+PlanetName/Fei	1082	Эпланиш
+PlanetName/Fei	1083	Омангай
+PlanetName/Fei	1084	Ашлейн
+PlanetName/Fei	1085	Индарун
+PlanetName/Fei	1086	Эллайта
+PlanetName/Fei	1087	Угленак
+PlanetName/Fei	1088	Эйтин
+PlanetName/Fei	1089	Ирнелла
+PlanetName/Fei	1090	Эйграни
+PlanetName/Gaal	1001	Наэли-о
+PlanetName/Gaal	1002	Тиара-мун
+PlanetName/Gaal	1003	Эллу-наи
+PlanetName/Gaal	1004	Оора-ти
+PlanetName/Gaal	1005	Лаани-фей
+PlanetName/Gaal	1006	Иоон-эра
+PlanetName/Gaal	1007	Маали-ну
+PlanetName/Gaal	1008	Тэри-ая
+PlanetName/Gaal	1009	Ууна-лей
+PlanetName/Gaal	1010	Эари-ло
+PlanetName/Gaal	1011	Мао-саан
+PlanetName/Gaal	1012	Удэйо
+PlanetName/Gaal	1013	Раанти
+PlanetName/Gaal	1014	Соуми-га
+PlanetName/Gaal	1015	Пэлоони
+PlanetName/Gaal	1016	Ойтаа
+PlanetName/Gaal	1017	Далэ-ада
+PlanetName/Gaal	1018	Гээда
+PlanetName/Gaal	1019	Алуами
+PlanetName/Gaal	1020	Тэмэ-наи
+PlanetName/Gaal	1021	Зоалаан
+PlanetName/Gaal	1022	Лайтэ-о
+PlanetName/Gaal	1023	Роонитэ
+PlanetName/Gaal	1024	Даи-туо
+PlanetName/Gaal	1025	Аумаара
+PlanetName/Gaal	1026	Поноо
+PlanetName/Gaal	1027	Лэлли-ван
+PlanetName/Gaal	1028	Саароми
+PlanetName/Gaal	1029	Гайладэ
+PlanetName/Gaal	1030	Нуу-рио
+PlanetName/Gaal	1031	Таунаи
+PlanetName/Gaal	1032	Виира-ом
+PlanetName/Gaal	1033	Сээнэт
+PlanetName/Gaal	1034	Иоало
+PlanetName/Gaal	1035	Эа-гати
+PlanetName/Gaal	1036	Гаатара
+PlanetName/Gaal	1037	Оллоо
+PlanetName/Gaal	1038	Мэйя-нито
+PlanetName/Gaal	1039	Сиаами
+PlanetName/Gaal	1040	Адаан-ло
+PlanetName/Gaal	1041	Таираа
+PlanetName/Gaal	1042	Ано-гээ
+PlanetName/Gaal	1043	Эйнэоло
+PlanetName/Gaal	1044	Нима-уи
+PlanetName/Gaal	1045	Лоомэт
+PlanetName/Gaal	1046	Олаитэ
+PlanetName/Gaal	1047	Паари-ту
+PlanetName/Gaal	1048	Дэуано
+PlanetName/Gaal	1049	Бооана
+PlanetName/Gaal	1050	Ки-лалэ
+PlanetName/Gaal	1051	Лиантоо
+PlanetName/Gaal	1052	Аллэ-моан
+PlanetName/Gaal	1053	Умэлиа
+PlanetName/Gaal	1054	Гоорэ
+PlanetName/Gaal	1055	Сайи-эна
+PlanetName/Gaal	1056	Тэ-лаан
+PlanetName/Gaal	1057	Палоока
+PlanetName/Gaal	1058	Эрианай
+PlanetName/Gaal	1059	Дэна-иту
+PlanetName/Gaal	1060	Раавиа
+PlanetName/Gaal	1061	Ооно-тай
+PlanetName/Gaal	1062	Гэйилу
+PlanetName/Gaal	1063	Ла-оран
+PlanetName/Gaal	1064	Далаами
+PlanetName/Gaal	1065	Киино
+PlanetName/Gaal	1066	Мати-гэон
+PlanetName/Gaal	1067	Ааули
+PlanetName/Gaal	1068	Раутоа
+PlanetName/Gaal	1069	Тоонэ-ми
+PlanetName/Gaal	1070	Эвиила
+PlanetName/Gaal	1071	Пэаана
+PlanetName/Gaal	1072	Алти-оа
+PlanetName/Gaal	1073	Лэмэдэй
+PlanetName/Gaal	1074	Риалуу
+PlanetName/Gaal	1075	Ого-майа
+PlanetName/Gaal	1076	Уамито
+PlanetName/Gaal	1077	Гаано-ра
+PlanetName/Gaal	1078	Зуалиэ
+PlanetName/Gaal	1079	Эйтооми
+PlanetName/Gaal	1080	Вайя-лу
+PlanetName/Gaal	1081	Ироола
+PlanetName/Gaal	1082	Меэдан
+PlanetName/Gaal	1083	Унна-эти
+PlanetName/Gaal	1084	Таллиуа
+PlanetName/Gaal	1085	Си-роот
+PlanetName/Gaal	1086	Лаан-эго
+PlanetName/Gaal	1087	Тэомиэ
+PlanetName/Gaal	1088	Овваан
+PlanetName/Gaal	1089	Аитайо
+PlanetName/Gaal	1090	Нэо-илла
+PlanetName/Maloc	1001	Гардуран
+PlanetName/Maloc	1002	Рак Таргад
+PlanetName/Maloc	1003	Заргудан
+PlanetName/Maloc	1004	Кран Магур
+PlanetName/Maloc	1005	Драгомар
+PlanetName/Maloc	1006	Ран Гарад
+PlanetName/Maloc	1007	Мардокан
+PlanetName/Maloc	1008	Тур Багар
+PlanetName/Maloc	1009	Карадун
+PlanetName/Maloc	1010	Гранитар
+PlanetName/Maloc	1011	Драгат Мур
+PlanetName/Maloc	1012	Крунад
+PlanetName/Maloc	1013	Оргот Тарру
+PlanetName/Maloc	1014	Гаркуд-аш
+PlanetName/Maloc	1015	Брэкту
+PlanetName/Maloc	1016	Рагран Дак
+PlanetName/Maloc	1017	Тургада
+PlanetName/Maloc	1018	Гант Рукно
+PlanetName/Maloc	1019	Тармунд
+PlanetName/Maloc	1020	Зугарт
+PlanetName/Maloc	1021	Аргул Горран
+PlanetName/Maloc	1022	Дрэт Харнай
+PlanetName/Maloc	1023	Кадранг
+PlanetName/Maloc	1024	Батра-ундо
+PlanetName/Maloc	1025	Руттаг
+PlanetName/Maloc	1026	Горду Мук
+PlanetName/Maloc	1027	Крадор Гад
+PlanetName/Maloc	1028	Торнаг
+PlanetName/Maloc	1029	Баграту
+PlanetName/Maloc	1030	Угрэд-тай
+PlanetName/Maloc	1031	Харгом
+PlanetName/Maloc	1032	Трудда Кал
+PlanetName/Maloc	1033	Мортак Риг
+PlanetName/Maloc	1034	Дарну Тэмар
+PlanetName/Maloc	1035	Кругдан
+PlanetName/Maloc	1036	Вактур-ас
+PlanetName/Maloc	1037	Догран Даг
+PlanetName/Maloc	1038	Гуктад
+PlanetName/Maloc	1039	Кан Ротту
+PlanetName/Maloc	1040	Гудар Агрот
+PlanetName/Maloc	1041	Горр Адан
+PlanetName/Maloc	1042	Загрун
+PlanetName/Maloc	1043	Уртан Кадог
+PlanetName/Maloc	1044	Танга-рок
+PlanetName/Maloc	1045	Брагут
+PlanetName/Maloc	1046	Тиргад Грун
+PlanetName/Maloc	1047	Эгранту
+PlanetName/Maloc	1048	Мард Рукад
+PlanetName/Maloc	1049	Кагра Туд
+PlanetName/Maloc	1050	Ордок
+PlanetName/Maloc	1051	Хадган Рэт
+PlanetName/Maloc	1052	Дагри-онду
+PlanetName/Maloc	1053	Румагарт
+PlanetName/Maloc	1054	Магурдан
+PlanetName/Maloc	1055	Кнот Урд
+PlanetName/Maloc	1056	Роггара
+PlanetName/Maloc	1057	Гамдрэк
+PlanetName/Maloc	1058	Дурган Айд
+PlanetName/Maloc	1059	Крог Тарнак
+PlanetName/Maloc	1060	Уссарт
+PlanetName/Maloc	1061	Гэдну Гадзека
+PlanetName/Maloc	1062	Тамгарт
+PlanetName/Maloc	1063	Бурун Рраг
+PlanetName/Maloc	1064	Агдадру
+PlanetName/Maloc	1065	Дранг Удо
+PlanetName/Maloc	1066	Ойгрум
+PlanetName/Maloc	1067	Шату Кардак
+PlanetName/Maloc	1068	Голдра-тук
+PlanetName/Maloc	1069	Иргу Нат
+PlanetName/Maloc	1070	Тэгудон
+PlanetName/Maloc	1071	Карда Руканай
+PlanetName/Maloc	1072	Крэштар
+PlanetName/Maloc	1073	Рандаг Мэр
+PlanetName/Maloc	1074	Габронд
+PlanetName/Maloc	1075	Груан Нуг
+PlanetName/Maloc	1076	Уртэмаг
+PlanetName/Maloc	1077	Мадру-год
+PlanetName/Maloc	1078	Зараг Гот
+PlanetName/Maloc	1079	Торданд
+PlanetName/Maloc	1080	Ракхуд
+PlanetName/Maloc	1081	Морра Гун
+PlanetName/Maloc	1082	Грагтум
+PlanetName/Maloc	1083	Рудак Огто
+PlanetName/Maloc	1084	Хэнгуд
+PlanetName/Maloc	1085	Гонтарад
+PlanetName/Maloc	1086	Китр Аррак
+PlanetName/Maloc	1087	Догад Мун
+PlanetName/Maloc	1088	Зурра-амук
+PlanetName/Maloc	1089	Гарнудок
+PlanetName/Maloc	1090	Курган Дра
+PlanetName/Peleng	1001	Лихцара
+PlanetName/Peleng	1002	Шархан
+PlanetName/Peleng	1003	Эцилх
+PlanetName/Peleng	1004	Рашхен
+PlanetName/Peleng	1005	Цирхас
+PlanetName/Peleng	1006	Лакшин
+PlanetName/Peleng	1007	Зирцах
+PlanetName/Peleng	1008	Эшхали
+PlanetName/Peleng	1009	Грахц
+PlanetName/Peleng	1010	Ицхаран
+PlanetName/Peleng	1011	Чихса
+PlanetName/Peleng	1012	Цыхор
+PlanetName/Peleng	1013	Жанхэй
+PlanetName/Peleng	1014	Шэнгиц
+PlanetName/Peleng	1015	Грихшах
+PlanetName/Peleng	1016	Пхунца
+PlanetName/Peleng	1017	Джапых
+PlanetName/Peleng	1018	Тинчха
+PlanetName/Peleng	1019	Руцай
+PlanetName/Peleng	1020	Шонгли
+PlanetName/Peleng	1021	Зыхфа
+PlanetName/Peleng	1022	Цекхун
+PlanetName/Peleng	1023	Пхакши
+PlanetName/Peleng	1024	Шиуранг
+PlanetName/Peleng	1025	Гэчха
+PlanetName/Peleng	1026	Кихцзо
+PlanetName/Peleng	1027	Щинхай
+PlanetName/Peleng	1028	Рахцык
+PlanetName/Peleng	1029	Луцзян
+PlanetName/Peleng	1030	Крэших
+PlanetName/Peleng	1031	Хошчо
+PlanetName/Peleng	1032	Кайхунг
+PlanetName/Peleng	1033	Джацин
+PlanetName/Peleng	1034	Чиуца
+PlanetName/Peleng	1035	Плыжих
+PlanetName/Peleng	1036	Эшгэн
+PlanetName/Peleng	1037	Гоцайх
+PlanetName/Peleng	1038	Ушичи
+PlanetName/Peleng	1039	Царпынг
+PlanetName/Peleng	1040	Жиншанг
+PlanetName/Peleng	1041	Чжихар
+PlanetName/Peleng	1042	Шэгли
+PlanetName/Peleng	1043	Тахьенг
+PlanetName/Peleng	1044	Хэйцао
+PlanetName/Peleng	1045	Цынакх
+PlanetName/Peleng	1046	Прайшинг
+PlanetName/Peleng	1047	Зэчжи
+PlanetName/Peleng	1048	Фухчай
+PlanetName/Peleng	1049	Гэшхор
+PlanetName/Peleng	1050	Кыцын
+PlanetName/Peleng	1051	Ширхац
+PlanetName/Peleng	1052	Жупца
+PlanetName/Peleng	1053	Эцханг
+PlanetName/Peleng	1054	Рычайха
+PlanetName/Peleng	1055	Шэйцзы
+PlanetName/Peleng	1056	Грыхцек
+PlanetName/Peleng	1057	Джихама
+PlanetName/Peleng	1058	Хлэши
+PlanetName/Peleng	1059	Ашпынг
+PlanetName/Peleng	1060	Кацшоу
+PlanetName/Peleng	1061	Сухэнг
+PlanetName/Peleng	1062	Чангрэ
+PlanetName/Peleng	1063	Ишцай
+PlanetName/Peleng	1064	Шахцы
+PlanetName/Peleng	1065	Кунглих
+PlanetName/Peleng	1066	Шуцан
+PlanetName/Peleng	1067	Джэйха
+PlanetName/Peleng	1068	Рохчинг
+PlanetName/Peleng	1069	Бецха
+PlanetName/Peleng	1070	Зюцэнь
+PlanetName/Peleng	1071	Хэйшар
+PlanetName/Peleng	1072	Жецинь
+PlanetName/Peleng	1073	Цухтэ
+PlanetName/Peleng	1074	Гышанга
+PlanetName/Peleng	1075	Чхасу
+PlanetName/Peleng	1076	Лисцых
+PlanetName/Peleng	1077	Дзихрон
+PlanetName/Peleng	1078	Ангчи
+PlanetName/Peleng	1079	Шичих
+PlanetName/Peleng	1080	Дэйцан
+PlanetName/Peleng	1081	Чжунхэ
+PlanetName/Peleng	1082	Зыхара
+PlanetName/Peleng	1083	Лоцши
+PlanetName/Peleng	1084	Ханацуй
+PlanetName/Peleng	1085	Щаргун
+PlanetName/Peleng	1086	Фыджин
+PlanetName/Peleng	1087	Гацхая
+PlanetName/Peleng	1088	Шонцых
+PlanetName/Peleng	1089	Цзехай
+PlanetName/Peleng	1090	Шагрых
+PlanetName/People	1001	Аврелия
+PlanetName/People	1002	Каллисто
+PlanetName/People	1003	Эридана
+PlanetName/People	1004	Новатерра
+PlanetName/People	1005	Океания
+PlanetName/People	1006	Гесперия
+PlanetName/People	1007	Лакония
+PlanetName/People	1008	Аркадия
+PlanetName/People	1009	Терция
+PlanetName/People	1010	Валерия
+PlanetName/People	1011	Новый Псков
+PlanetName/People	1012	Сапожок
+PlanetName/People	1013	Форт Ампер
+PlanetName/People	1014	Галилея
+PlanetName/People	1015	Бухта Кука
+PlanetName/People	1016	Орбита Мёбиуса
+PlanetName/People	1017	Дальний Ключ
+PlanetName/People	1018	Чемодан
+PlanetName/People	1019	Три Сосны
+PlanetName/People	1020	Пелопоннес
+PlanetName/People	1021	Земля Кеплера
+PlanetName/People	1022	Малый Китеж
+PlanetName/People	1023	Радуга
+PlanetName/People	1024	Вольный Порт
+PlanetName/People	1025	Третья Попытка
+PlanetName/People	1026	Колумбина
+PlanetName/People	1027	Семь Холмов
+PlanetName/People	1028	Кассиополь
+PlanetName/People	1029	Арбат
+PlanetName/People	1030	Ньютоново
+PlanetName/People	1031	Крыло Икара
+PlanetName/People	1032	Ясный Берег
+PlanetName/People	1033	Пятница
+PlanetName/People	1034	Дельта Волги
+PlanetName/People	1035	Новая Прага
+PlanetName/People	1036	Ватерлоо
+PlanetName/People	1037	Пифагория
+PlanetName/People	1038	Гавань Немо
+PlanetName/People	1039	Половинка
+PlanetName/People	1040	Мыс Доброхота
+PlanetName/People	1041	Барселона
+PlanetName/People	1042	Переулок
+PlanetName/People	1043	Тихая Заводь
+PlanetName/People	1044	Золотое Руно
+PlanetName/People	1045	Кофейник
+PlanetName/People	1046	Порт Лагранж
+PlanetName/People	1047	Дар Весты
+PlanetName/People	1048	Славгород
+PlanetName/People	1049	Кентаврия
+PlanetName/People	1050	Синий Утёс
+PlanetName/People	1051	Полярный Круг
+PlanetName/People	1052	Гринвич
+PlanetName/People	1053	Скала Титана
+PlanetName/People	1054	Уголок
+PlanetName/People	1055	Миргород
+PlanetName/People	1056	Геркуланум
+PlanetName/People	1057	Старая Почта
+PlanetName/People	1058	Лукоморье
+PlanetName/People	1059	Старый Афон
+PlanetName/People	1060	Удачный
+PlanetName/People	1061	Тихоход
+PlanetName/People	1062	Малый Байкал
+PlanetName/People	1063	Второй Шанс
+PlanetName/People	1064	Вольтерра
+PlanetName/People	1065	Звёздный Брод
+PlanetName/People	1066	Сад Эпикура
+PlanetName/People	1067	Космоград
+PlanetName/People	1068	Гагарин
+PlanetName/People	1069	Край Света
+PlanetName/People	1070	Новый Лион
+PlanetName/People	1071	Золотой Рог
+PlanetName/People	1072	Авось
+PlanetName/People	1073	Эсперанса
+PlanetName/People	1074	Республика
+PlanetName/People	1075	Циолковский
+PlanetName/People	1076	Ладожск
+PlanetName/People	1077	Порт Фарадей
+PlanetName/People	1078	Бутерброд
+PlanetName/People	1079	Ближняя Дача
+PlanetName/People	1080	Северная Пальмира
+PlanetName/People	1081	Картечная
+PlanetName/People	1082	Флибустьер
+PlanetName/People	1083	Ганимедия
+PlanetName/People	1084	Гипатия
+PlanetName/People	1085	Черноречье
+PlanetName/People	1086	Каникулы
+PlanetName/People	1087	Сухой Док
+PlanetName/People	1088	Леонардо
+PlanetName/People	1089	Центр Вселенной
+PlanetName/People	1090	Тихая Гавань
+PlanetName/None	1001	Абелия
+PlanetName/None	1002	Олмерис
+PlanetName/None	1003	Веспера
+PlanetName/None	1004	Гелиада
+PlanetName/None	1005	Дельфира
+PlanetName/None	1006	Элизион
+PlanetName/None	1007	Жермина
+PlanetName/None	1008	Зефира
+PlanetName/None	1009	Иллария
+PlanetName/None	1010	Кассида
+PlanetName/None	1011	Люцера
+PlanetName/None	1012	Меридия
+PlanetName/None	1013	Нивея
+PlanetName/None	1014	Орианта
+PlanetName/None	1015	Персея
+PlanetName/None	1016	Реалис
+PlanetName/None	1017	Селена
+PlanetName/None	1018	Талерия
+PlanetName/None	1019	Урсина
+PlanetName/None	1020	Фарос
+PlanetName/None	1021	Хиония
+PlanetName/None	1022	Церера
+PlanetName/None	1023	Эврика
+PlanetName/None	1024	Ювента
+PlanetName/None	1025	Ясмира
+PlanetName/None	1026	Актея
+PlanetName/None	1027	Брисеида
+PlanetName/None	1028	Валланис
+PlanetName/None	1029	Гелиора
+PlanetName/None	1030	Доралис
+PlanetName/None	1031	Эстелла
+PlanetName/None	1032	Инария
+PlanetName/None	1033	Келания
+PlanetName/None	1034	Лавиния
+PlanetName/None	1035	Меланта
+PlanetName/None	1036	Нарвия
+PlanetName/None	1037	Офелия
+PlanetName/None	1038	Праксия
+PlanetName/None	1039	Ровена
+PlanetName/None	1040	Солария
+PlanetName/None	1041	Талос
+PlanetName/None	1042	Утопия
+PlanetName/None	1043	Терновник
+PlanetName/None	1044	Обол Харона
+PlanetName/None	1045	Ящик Пандоры
+PlanetName/None	1046	Граллен
+PlanetName/None	1047	Эндарра
+PlanetName/None	1048	Океан Лема
+PlanetName/None	1049	Мельница
+PlanetName/None	1050	Орвилл
+PlanetName/None	1051	Олтарис
+PlanetName/None	1052	Трясун
+PlanetName/None	1053	Эрдана
+PlanetName/None	1054	Морх
+PlanetName/None	1055	Левый Борт
+PlanetName/None	1056	Сайгур
+PlanetName/None	1057	Одинокий Буй
+PlanetName/None	1058	Вельда
+PlanetName/None	1059	Тишина
+PlanetName/None	1060	Шантар
+PlanetName/None	1061	Жареный Лёд
+PlanetName/None	1062	Акрис
+PlanetName/None	1063	Турамо
+PlanetName/None	1064	Сальма
+PlanetName/None	1065	Рудный Глаз
+PlanetName/None	1066	Энтарго
+PlanetName/None	1067	Мирца
+PlanetName/None	1068	Клюв
+PlanetName/None	1069	Аламей
+PlanetName/None	1070	Старая Гильза
+PlanetName/None	1071	Дюжина
+PlanetName/None	1072	Талькос
+PlanetName/None	1073	Юрень
+PlanetName/None	1074	Иттара
+PlanetName/None	1075	Эльтана
+PlanetName/None	1076	Арфия
+PlanetName/None	1077	Боркай
+PlanetName/None	1078	Орсина
+PlanetName/None	1079	Кетль
+PlanetName/None	1080	Гроза Пилотов
+PlanetName/None	1081	Рошан
+PlanetName/None	1082	Альмур
+PlanetName/None	1083	Кисель
+PlanetName/None	1084	Мишень
+PlanetName/None	1085	Ирвас
+PlanetName/None	1086	Багровый Мыс
+PlanetName/None	1087	Фларий
+PlanetName/None	1088	Лагундо
+PlanetName/None	1089	Плевок Вулкана
+PlanetName/None	1090	Ортас
+PlanetName/None	1091	Сбитый Компас
+PlanetName/None	1092	Дюссен
+PlanetName/None	1093	Индела
+PlanetName/None	1094	Караш
+PlanetName/None	1095	Метакс
+PlanetName/None	1096	Сон Геолога
+PlanetName/None	1097	Зальц
+PlanetName/None	1098	Теснина
+PlanetName/None	1099	Форнэ
+PlanetName/None	1100	Озеро Пыли
+PlanetName/None	1101	Голый Камень
+PlanetName/None	1102	Ушар
+PlanetName/None	1103	Альгита
+PlanetName/None	1104	Шёлковый Путь
+PlanetName/None	1105	Лакрим
+PlanetName/None	1106	Великая Глушь
+PlanetName/None	1107	Йори
+PlanetName/None	1108	Витраж
+PlanetName/None	1109	Дырявый Карман
+PlanetName/None	1110	Нирда
+PlanetName/None	1111	Седьмая Спица
+PlanetName/None	1112	Верания
+PlanetName/None	1113	Сухарь
+PlanetName/None	1114	Драус
+PlanetName/None	1115	Даннери
+PlanetName/None	1116	Кушма
+PlanetName/None	1117	Зяблик
+PlanetName/None	1118	Последний Довод
+PlanetName/None	1119	Борун
+PlanetName/None	1120	Арзена
+PlanetName/None	1121	Пунш
+PlanetName/None	1122	Затон
+PlanetName/None	1123	Чёрный Иней
+PlanetName/None	1124	Алькада
+PlanetName/None	1125	Чашка Петри
+PlanetName/None	1126	Ивица
+PlanetName/None	1127	Клыкар
+PlanetName/None	1128	Привал Геолога
+PlanetName/None	1129	Загар
+PlanetName/None	1130	Морлей
+PlanetName/None	1131	Пустая Фляга
+PlanetName/None	1132	Невен
+PlanetName/None	1133	Ярри
+PlanetName/None	1134	Таврид
+PlanetName/None	1135	Мырица
+PlanetName/None	1136	Калунга
+PlanetName/None	1137	Омут
+PlanetName/None	1138	Костяшка
+PlanetName/None	1139	Сайлен
+PlanetName/None	1140	Бронзовый Лоб
+PlanetName/None	1141	Эльмор
+PlanetName/None	1142	Грань
+PlanetName/None	1143	Магелла
+PlanetName/None	1144	Вихрея
+PlanetName/None	1145	Юрта
+PlanetName/None	1146	Кольцо Дыма
+PlanetName/None	1147	Шарп
+PlanetName/None	1148	Афейра
+PlanetName/None	1149	Трон Титана
+PlanetName/None	1150	Дюнама
+PlanetName/None	1151	Ржавый Шар
+PlanetName/None	1152	Фасет
+PlanetName/None	1153	Паутина
+PlanetName/None	1154	Ламарт
+PlanetName/None	1155	Тяп-Ляп
+PlanetName/None	1156	Пелена
+PlanetName/None	1157	Эштар
+PlanetName/None	1158	Квайра
+PlanetName/None	1159	Фьорд
+PlanetName/None	1160	Тихий Свист
+PlanetName/None	1161	Ингур
+PlanetName/None	1162	Мусорный Бак
+PlanetName/None	1163	Ланги
+PlanetName/None	1164	Осыпь
+PlanetName/None	1165	Ронгас
+PlanetName/None	1166	Глиняный Бог
+PlanetName/None	1167	Вираж
+PlanetName/None	1168	Кастелла
+PlanetName/None	1169	Эннаго
+PlanetName/None	1170	Три Кратера
+PlanetName/None	1171	Перегрев
+PlanetName/None	1172	Солонец
+PlanetName/None	1173	Зерцало
+PlanetName/None	1174	Ассара
+PlanetName/None	1175	Корчма
+PlanetName/None	1176	Кимур
+PlanetName/None	1177	Шиндэ
+PlanetName/None	1178	Маска Шута
+PlanetName/None	1179	Пороховница
+PlanetName/None	1180	Фирн
+PlanetName/None	1181	Гардол
+PlanetName/None	1182	Клякса
+PlanetName/None	1183	Гнездо Бурь
+PlanetName/None	1184	Чаранг
+PlanetName/None	1185	Ульва
+PlanetName/None	1186	Крошка Джо
+PlanetName/None	1187	Таранис
+PlanetName/None	1188	Севера
+PlanetName/None	1189	Ртуть
+PlanetName/None	1190	Двуликий
+PlanetName/None	1191	Ормид
+PlanetName/None	1192	Серый Мох
+PlanetName/None	1193	Кроха
+PlanetName/None	1194	Зубец
+PlanetName/None	1195	Индария
+PlanetName/None	1196	Наветренная
+PlanetName/None	1197	Кальмар
+PlanetName/None	1198	Липкий Снег
+PlanetName/None	1199	Гаспар
+PlanetName/None	1200	Ориоль
+PlanetName/None	1201	Вахтёр
+PlanetName/None	1202	Протока
+PlanetName/None	1203	Алый Парус
+PlanetName/None	1204	Гелиотроп
+PlanetName/None	1205	Илмар
+PlanetName/None	1206	Эмбера
+PlanetName/None	1207	Рокот
+PlanetName/None	1208	Осколок Неба
+PlanetName/None	1209	Торай
+PlanetName/None	1210	Завиток
+PlanetName/None	1211	Гонг
+PlanetName/None	1212	Угловая
+PlanetName/None	1213	Гретта
+PlanetName/None	1214	Эйлер
+PlanetName/None	1215	Вторая Скрипка
+PlanetName/None	1216	Жаркий Полюс
+PlanetName/None	1217	Чандра
+PlanetName/None	1218	Плавник
+PlanetName/None	1219	Олово
+PlanetName/None	1220	Хиара
+PlanetName/None	1221	Луцерн
+PlanetName/None	1222	Горькая Вода
+PlanetName/None	1223	Коврига
+PlanetName/None	1224	Хинд
+PlanetName/None	1225	Воротца
+PlanetName/None	1226	Эртус
+PlanetName/None	1227	Шаровая Молния
+PlanetName/None	1228	Лорри
+PlanetName/None	1229	Пятак
+PlanetName/None	1230	Течь
+PlanetName/None	1231	Струна
+PlanetName/None	1232	Салтея
+PlanetName/None	1233	Бочонок
+PlanetName/None	1234	Медвежий Угол
+PlanetName/None	1235	Кантера
+PlanetName/None	1236	Иораз
+PlanetName/None	1237	Нора Капитана
+PlanetName/None	1238	Зыбун
+PlanetName/None	1239	Малыш Джим
+PlanetName/None	1240	Фарен
+PlanetName/None	1241	Призрак Базы
+PlanetName/None	1242	Эльдира
+PlanetName/None	1243	Кравис
+PlanetName/None	1244	Медный Таз
+PlanetName/None	1245	Ниота
+PlanetName/None	1246	Окалина
+PlanetName/None	1247	Слеза Пирата
+PlanetName/None	1248	Арденн
+PlanetName/None	1249	Гранула
+PlanetName/None	1250	Калейда
+PlanetName/None	1251	Ойрэн
+PlanetName/None	1252	Брассана
+PlanetName/None	1253	Джемхат
+PlanetName/None	1254	Пыльца
+PlanetName/None	1255	Накти
+PlanetName/None	1256	Каунар
+PlanetName/None	1257	Игла Боцмана
+PlanetName/None	1258	Эрбиш
+PlanetName/None	1259	Таллика
+PlanetName/None	1260	Шоранг
+PlanetName/None	1261	Кассиан
+PlanetName/None	1262	Сатто
+PlanetName/None	1263	Хэлгой
+PlanetName/None	1264	Эринна
+PlanetName/None	1265	Великий Сушняк
+PlanetName/None	1266	Гукар
+PlanetName/None	1267	Гонтия
+PlanetName/None	1268	Крахмал
+PlanetName/None	1269	Атрион
+PlanetName/None	1270	Нея
+PlanetName/None	1271	Малый Уступ
+PlanetName/None	1272	Тайма
+PlanetName/None	1273	Олунда
+PlanetName/None	1274	Этта
+PlanetName/None	1275	Шеньхо
+PlanetName/None	1276	Грош
+PlanetName/None	1277	Биргут
+PlanetName/None	1278	Тирамис
+PlanetName/None	1279	Илло-нага
+PlanetName/None	1280	Ксандр
+PlanetName/None	1281	Кафра
+PlanetName/None	1282	Отмель
+PlanetName/None	1283	Око Шторма
+PlanetName/None	1284	Гидар
+PlanetName/None	1285	Леонидес
+PlanetName/None	1286	Гулан
+PlanetName/None	1287	Рамзи
+PlanetName/None	1288	Мейтал
+PlanetName/None	1289	Шептун
+PlanetName/None	1290	Айога
+PlanetName/None	1291	Грондаль
+PlanetName/None	1292	Ноксара
+PlanetName/None	1293	Патронташ
+PlanetName/None	1294	Тангут
+PlanetName/None	1295	Афинара
+PlanetName/None	1296	Брэнн
+PlanetName/None	1297	Дижон
+PlanetName/None	1298	Остров Китов
+PlanetName/None	1299	Уркеш
+PlanetName/None	1300	Лейнэ
+PlanetName/None	1301	Синяя Глина
+PlanetName/None	1302	Катран
+PlanetName/None	1303	Громыхало
+PlanetName/None	1304	Ордия
+PlanetName/None	1305	Веньян
+PlanetName/None	1306	Чутти
+PlanetName/None	1307	Ягель
+PlanetName/None	1308	Галета
+PlanetName/None	1309	Лармион
+PlanetName/None	1310	Энфис
+PlanetName/None	1311	Заноза
+PlanetName/None	1312	Дуршлаг
+PlanetName/None	1313	Таргония
+PlanetName/None	1314	Карбис
+PlanetName/None	1315	Уксус
+PlanetName/None	1316	Беата
+PlanetName/None	1317	Ферро
+PlanetName/None	1318	Серая Вуаль
+PlanetName/None	1319	Гнейс
+PlanetName/None	1320	Андрея
+PlanetName/None	1321	Эхнат
+PlanetName/None	1322	Рысий Глаз
+PlanetName/None	1323	Улду
+PlanetName/None	1324	Волчок
+PlanetName/None	1325	Меркан
+PlanetName/None	1326	Сомма
+PlanetName/None	1327	Каменоломня
+PlanetName/None	1328	Дагжар
+PlanetName/None	1329	Чампа
+PlanetName/None	1330	Ириза
+PlanetName/None	1331	Полый Холм
+PlanetName/None	1332	Куджан
+PlanetName/None	1333	Внешний Рейд
+PlanetName/None	1334	Оланис
+PlanetName/None	1335	Эввир
+PlanetName/None	1336	Хейва
+PlanetName/None	1337	Кремень
+PlanetName/None	1338	Урюк
+PlanetName/None	1339	Риотта
+PlanetName/None	1340	Мелкота
+PlanetName/None	1341	Зерно
+PlanetName/None	1342	Искрая
+PlanetName/None	1343	Микрон
+PlanetName/None	1344	Залив Кипятка
+PlanetName/None	1345	Амшай
+PlanetName/None	1346	Тезей
+PlanetName/None	1347	Иргос
+PlanetName/None	1348	Родина Снов
+PlanetName/None	1349	Нимбус
+PlanetName/None	1350	Келт
+PlanetName/None	1351	Сурьма
+PlanetName/None	1352	Льяно
+PlanetName/None	1353	Молот Дора
+PlanetName/None	1354	Иксель
+PlanetName/None	1355	Науст
+PlanetName/None	1356	Тирваль
+PlanetName/None	1357	Шанец
+PlanetName/None	1358	Капель
+PlanetName/None	1359	Лунная Кость
+PlanetName/None	1360	Довин
+PlanetName/None	1361	Грумб
+PlanetName/None	1362	Аспид
+PlanetName/None	1363	Ланцет
+PlanetName/None	1364	Тамарак
+PlanetName/None	1365	Плато Беглеца
+PlanetName/None	1366	Гритта
+PlanetName/None	1367	Ниор
+PlanetName/None	1368	Хабат
+PlanetName/None	1369	Квартал
+PlanetName/None	1370	Ошту
+PlanetName/None	1371	Блистер
+PlanetName/None	1372	Амбра
+PlanetName/None	1373	Радиомолчание
+PlanetName/None	1374	Ордана
+PlanetName/None	1375	Сорванец
+PlanetName/None	1376	Орлиный Коготь
+PlanetName/None	1377	Йенга
+PlanetName/None	1378	Тайфун
+PlanetName/None	1379	Аритэ
+PlanetName/None	1380	Финч
+PlanetName/None	1381	Откос
+PlanetName/None	1382	Рейна
+PlanetName/None	1383	Фуганок
+PlanetName/None	1384	Хемера
+PlanetName/None	1385	Чжоу-лай
+PlanetName/None	1386	Пучина
+PlanetName/None	1387	Альтур
+PlanetName/None	1388	Шерсть
+PlanetName/None	1389	Доспех
+PlanetName/None	1390	Эйвар
+PlanetName/None	1391	Разлив
+PlanetName/None	1392	Магрит
+PlanetName/None	1393	Сколия
+PlanetName/None	1394	Легран
+PlanetName/None	1395	Таяна
+PlanetName/None	1396	Чистый Лист
+PlanetName/None	1397	Эскара
+PlanetName/None	1398	Хромит
+PlanetName/None	1399	Фарлан
+PlanetName/None	1400	Старое Русло
+PlanetName/None	1401	Брант
+PlanetName/None	1402	Арникс
+PlanetName/None	1403	Метельник
+PlanetName/None	1404	Лесная Тишь
+PlanetName/None	1405	Гуайра
+PlanetName/None	1406	Артаз
+PlanetName/None	1407	Хамир
+PlanetName/None	1408	Нурия
+PlanetName/None	1409	Стальная Роса
+PlanetName/None	1410	Эдель
+PlanetName/None	1411	Самум
+PlanetName/None	1412	Клевер
+PlanetName/None	1413	Корвин
+PlanetName/None	1414	Азура
+PlanetName/None	1415	Эрман
+PlanetName/None	1416	Икота
+PlanetName/None	1417	Бархан
+PlanetName/None	1418	Тирса
+PlanetName/None	1419	Лампа Джинна
+PlanetName/None	1420	Полюс Холода
+PlanetName/None	1421	Миражи
+PlanetName/None	1422	Плавильня
+PlanetName/None	1423	Анклав
+PlanetName/None	1424	Юкси
+PlanetName/None	1425	Морена
+PlanetName/None	1426	Одиссия
+PlanetName/None	1427	Шамбала
+PlanetName/None	1428	Острый Угол
+PlanetName/None	1429	Кирка
+PlanetName/None	1430	Шелест
+PlanetName/None	1431	Урдах
+PlanetName/None	1432	Медуза
+PlanetName/None	1433	Коптильня
+PlanetName/None	1434	Ноктюрн
+PlanetName/None	1435	Айшет
+PlanetName/None	1436	Соломка
+PlanetName/None	1437	Мианта
+PlanetName/None	1438	Кобальт
+PlanetName/None	1439	Зонт
+PlanetName/None	1440	Глухая Щель
+PlanetName/None	1441	Локта
+PlanetName/None	1442	Ступень
+PlanetName/None	1443	Панцирь
+PlanetName/None	1444	Зулус
+PlanetName/None	1445	Оллиан
+PlanetName/None	1446	Светлячок
+PlanetName/None	1447	Радий
+PlanetName/None	1448	Метка Корсара
+PlanetName/None	1449	Пармеон
+PlanetName/None	1450	Велур
+PlanetName/None	1451	Мойдир
+PlanetName/None	1452	Гетара
+PlanetName/None	1453	Хелон
+PlanetName/None	1454	Дымный Вал
+PlanetName/None	1455	Файрог
+PlanetName/None	1456	Заира
+PlanetName/None	1457	Муренга
+PlanetName/None	1458	Тень Маяка
+PlanetName/None	1459	Тусклый Глаз
+PlanetName/None	1460	Тиргон
+PlanetName/None	1461	Мокрый Порох
+PlanetName/None	1462	Гайр
+PlanetName/None	1463	Финтара
+PlanetName/None	1464	Эолис
+PlanetName/None	1465	Гиря
+PlanetName/None	1466	Янтара
+PlanetName/None	1467	Лурш
+PlanetName/None	1468	Рокада
+PlanetName/None	1469	Хлопушка
+PlanetName/None	1470	Платина
+PlanetName/None	1471	Агейра
+PlanetName/None	1472	Сомнамбула
+PlanetName/None	1473	Декан
+PlanetName/None	1474	Коралл
+PlanetName/None	1475	Тайнань
+PlanetName/None	1476	Зимовье
+PlanetName/None	1477	Аркуш
+PlanetName/None	1478	Яхонт
+PlanetName/None	1479	Сирокко
+PlanetName/None	1480	Вайгаш
+PlanetName/None	1481	Келиот
+PlanetName/None	1482	Орешек
+PlanetName/None	1483	Арганда
+PlanetName/None	1484	Петля Рудокопа
+PlanetName/None	1485	Южный Нос
+PlanetName/None	1486	Хорис
+PlanetName/None	1487	Ратана
+PlanetName/None	1488	Клинкер
+PlanetName/None	1489	Петля
+PlanetName/None	1490	Вьяна
+PlanetName/None	1491	Ортанг
+PlanetName/None	1492	Бидон
+PlanetName/None	1493	Сумрачная
+PlanetName/None	1494	Воск
+PlanetName/None	1495	Синий Пепел
+PlanetName/None	1496	Хамса
+PlanetName/None	1497	Перитон
+PlanetName/None	1498	Каскад
+PlanetName/None	1499	Мавра
+PlanetName/None	1500	Кайма
+PlanetName/None	1501	Чистый Спирт
+PlanetName/None	1502	Айлон
+PlanetName/None	1503	Рапан
+PlanetName/None	1504	Монтес
+PlanetName/None	1505	Клык Мороза
+PlanetName/None	1506	Жемчуг
+PlanetName/None	1507	Унгас
+PlanetName/None	1508	Бирюза
+PlanetName/None	1509	Турмалин
+PlanetName/None	1510	Хвост Кометы
+PlanetName/None	1511	Багатель
+PlanetName/None	1512	Песнь Ветров
+PlanetName/None	1513	Рондо
+PlanetName/None	1514	Крайний Срок
+PlanetName/None	1515	Амадин
+PlanetName/None	1516	Кочевник
+PlanetName/None	1517	Сильван
+PlanetName/None	1518	Жезл
+PlanetName/None	1519	Край Котла
+PlanetName/None	1520	Мартон
+PlanetName/None	1521	Ядрышко
+PlanetName/None	1522	Лотос
+PlanetName/None	1523	Гулливер
+PlanetName/None	1524	Розовая Соль
+PlanetName/None	1525	Сетур
+PlanetName/None	1526	Кринда
+PlanetName/None	1527	Набат
+PlanetName/None	1528	Потайная Дверь
+PlanetName/None	1529	Аравис
+PlanetName/None	1530	Шестигранник
+PlanetName/None	1531	Керваль
+PlanetName/None	1532	Фобия
+PlanetName/None	1533	Астрагал
+PlanetName/None	1534	Земля Ничьих
+PlanetName/None	1535	Мангуст
+PlanetName/None	1536	Айнар
+PlanetName/None	1537	Тойва
+PlanetName/None	1538	Кривая Ось
+PlanetName/None	1539	Буревестник
+PlanetName/None	1540	Суран
+PlanetName/None	1541	Ашуг
+PlanetName/None	1542	Плавучий Остров
+PlanetName/None	1543	Фаранг
+PlanetName/None	1544	Чугунок
+PlanetName/None	1545	Катанга
+PlanetName/None	1546	Гранитный Зуб
+PlanetName/None	1547	Ойран
+PlanetName/None	1548	Дорн
+PlanetName/None	1549	Соринка
+PlanetName/None	1550	Иридий
+PlanetName/None	1551	Флинт
+PlanetName/None	1552	Лампада
+PlanetName/None	1553	Сагрей
+PlanetName/None	1554	Дежавю
+PlanetName/None	1555	Шквал
+PlanetName/None	1556	Чумак
+PlanetName/None	1557	Бархатный Сезон
+PlanetName/None	1558	Куанго
+PlanetName/None	1559	Бисер
+PlanetName/None	1560	Остаток
+PlanetName/None	1561	Снежница
+PlanetName/None	1562	Карго
+PlanetName/None	1563	Оловянный Лес
+PlanetName/None	1564	Фелис
+PlanetName/None	1565	Косая Сажень
+PlanetName/None	1566	Штопор
+PlanetName/None	1567	Живица
+PlanetName/None	1568	Рогатка
+PlanetName/None	1569	Коперник
+PlanetName/None	1570	Нальт
+PlanetName/None	1571	Лёд и Пламя
+PlanetName/None	1572	Терраса
+PlanetName/None	1573	Исфара
+PlanetName/None	1574	Крутобок
+PlanetName/None	1575	Тэшар
+PlanetName/None	1576	Лемма
+PlanetName/None	1577	Артель
+PlanetName/None	1578	Мирадор
+PlanetName/None	1579	Горелый Блин
+PlanetName/None	1580	Индра
+PlanetName/None	1581	Тангора
+PlanetName/None	1582	Мэйр
+PlanetName/None	1583	Наблюдатель
+PlanetName/None	1584	Полынь
+PlanetName/None	1585	Ревун
+PlanetName/None	1586	Девятый Вал
+PlanetName/None	1587	Муара
+PlanetName/None	1588	Антарра
+PlanetName/None	1589	Эспада
+PlanetName/None	1590	Плато Зеро
+PlanetName/None	1591	Лихо
+PlanetName/None	1592	Молокай
+PlanetName/None	1593	Торос
+PlanetName/None	1594	Крестовина
+PlanetName/None	1595	Чиллак
+PlanetName/None	1596	Браслет
+PlanetName/None	1597	Встречный Ветер
+PlanetName/None	1598	Дардан
+PlanetName/None	1599	Чангар
+PlanetName/None	1600	Браншар
+PlanetName/None	1601	Бумеранг
+PlanetName/None	1602	Северный Шрам
+PlanetName/None	1603	Пружина
+PlanetName/None	1604	Душное Лето
+PlanetName/None	1605	Хаома
+PlanetName/None	1606	Крепыш
+PlanetName/None	1607	Неран
+PlanetName/None	1608	Табри
+PlanetName/None	1609	Финиста
+PlanetName/None	1610	Синкопа
+PlanetName/None	1611	Друм
+PlanetName/None	1612	Эйсту
+PlanetName/None	1613	Веретено
+PlanetName/None	1614	Вайлон
+PlanetName/None	1615	Восточный Клык
+PlanetName/None	1616	Ариэль
+PlanetName/None	1617	Пикник
+PlanetName/None	1618	Волчья Яма
+PlanetName/None	1619	Клиннарт
+PlanetName/None	1620	Стожар
+PlanetName/None	1621	Виола
+PlanetName/None	1622	Слоновая Кость
+PlanetName/None	1623	Клятва
+PlanetName/None	1624	Трутень
+PlanetName/None	1625	Устэйр
+PlanetName/None	1626	Тянь-лу
+PlanetName/None	1627	Шайба
+PlanetName/None	1628	Ржавый Шлем
+PlanetName/None	1629	Каприана
+PlanetName/None	1630	Лунатик
+PlanetName/None	1631	Такио
+PlanetName/None	1632	Щит Странника
+PlanetName/None	1633	Ураганная
+PlanetName/None	1634	Порог
+PlanetName/None	1635	Шурра-хан
+PlanetName/None	1636	Соранг
+PlanetName/None	1637	Утёс Шамана
+PlanetName/None	1638	Лиэна
+PlanetName/None	1639	Арканта
+PlanetName/None	1640	Сангрия
+PlanetName/None	1641	Торро
+PlanetName/None	1642	Хмара
+PlanetName/None	1643	Дремота
+PlanetName/None	1644	Каламит
+PlanetName/None	1645	Полумесяц
+PlanetName/None	1646	Холодная Печь
+PlanetName/None	1647	Вомбар
+PlanetName/None	1648	Зарница
+PlanetName/None	1649	Амальгама
+PlanetName/None	1650	Фатум
+PlanetName/None	1651	Авадор
+PlanetName/None	1652	Миндаль
+PlanetName/None	1653	Фиолетовый Снег
+PlanetName/None	1654	Чайник
+PlanetName/None	1655	Наварра
+PlanetName/None	1656	Клубок
+PlanetName/None	1657	Иммер
+PlanetName/None	1658	Саркис
+PlanetName/None	1659	Мичман
+PlanetName/None	1660	Игрушка Богов
+PlanetName/None	1661	Метеоритная
+PlanetName/None	1662	Шеридан
+PlanetName/None	1663	Парусник
+PlanetName/None	1664	Горная Тень
+PlanetName/None	1665	Ближний Свет
+PlanetName/None	1666	Затмение
+PlanetName/None	1667	Трагакант
+PlanetName/None	1668	Огневица
+PlanetName/None	1669	Шлейф
+PlanetName/None	1670	Эстуарий
+PlanetName/None	1671	Лихорадка
+PlanetName/None	1672	Индиго
+PlanetName/None	1673	Тартинка
+PlanetName/None	1674	Шенай
+PlanetName/None	1675	Тантония
+PlanetName/None	1676	Ленивец
+PlanetName/None	1677	Зеркало Льда
+PlanetName/None	1678	Айрус
+PlanetName/None	1679	Туманная Мель
+PlanetName/None	1680	Оттинг
+PlanetName/None	1681	Анемона
+PlanetName/None	1682	Хильга
+PlanetName/None	1683	Ламорра
+PlanetName/None	1684	Унтара
+PlanetName/None	1685	Голубой Осколок
+PlanetName/None	1686	Белый Шум
+PlanetName/None	1687	Терминаль
+PlanetName/None	1688	Кратер Бинга
+PlanetName/None	1689	Ягран
+PlanetName/None	1690	Рэхта
+PlanetName/None	1691	Бурая Взвесь
+PlanetName/None	1692	Амфора
+PlanetName/None	1693	Зарево
+PlanetName/None	1694	Медная Монета
+PlanetName/None	1695	Фараон
+PlanetName/None	1696	Конфорка
+PlanetName/None	1697	Зона Покоя
+PlanetName/None	1698	Сайхун
+PlanetName/None	1699	Итай
+PlanetName/None	1700	Конечная
