@@ -662,17 +662,10 @@ extern "C" int __cdecl XenoDomRangers_SetNpcChameleon(
             session = FindOldestSession();
             if (session)
             {
-                // Eight slots cover seven specialists plus a spare. If a
-                // damaged script nevertheless leaks registrations, restore the
-                // oldest live object before recycling its slot.
-                if (session->ship && IsExpectedShip(session->ship, session->rangerType))
-                {
-                    RestoreMask(*session);
-                }
-                else
-                {
-                    *session = {};
-                }
+                // Old saves may not report deaths. An evicted pointer can
+                // already belong to a different ranger of the same type.
+                // Only an explicit clear with a live identity can restore bytes.
+                *session = {};
             }
         }
         if (session)
@@ -703,31 +696,42 @@ extern "C" int __cdecl XenoDomRangers_ClearNpcChameleon(
     int shipId,
     int rangerType)
 {
-    if (!shipValue || shipId <= 1 || rangerType < 0 || rangerType > 255)
+    if (shipId <= 1 || rangerType < 0 || rangerType > 255)
     {
         return 0;
     }
+    const auto type = static_cast<unsigned char>(rangerType);
     void* ship = reinterpret_cast<void*>(static_cast<std::uintptr_t>(shipValue));
+    if (!ship)
+    {
+        // IdToShip failed: unregister by persistent ID without touching
+        // the last known address. That object may already have been freed.
+        AcquireSRWLockExclusive(&g_sessionsLock);
+        MaskSession* dead = FindSessionById(shipId);
+        const bool found = dead && dead->rangerType == type;
+        if (found) *dead = {};
+        ReleaseSRWLockExclusive(&g_sessionsLock);
+        return found ? 1 : 0;
+    }
+    if (!IsExpectedShip(ship, type)) return 0;
+
     int result = 0;
     AcquireSRWLockExclusive(&g_sessionsLock);
     MaskSession* session = FindSession(ship);
-    if (!session)
+    const bool reused = session && session->shipId != shipId;
+    if (reused)
     {
-        session = FindSessionById(shipId);
-        if (session)
-        {
-            session->ship = ship;
-        }
+        *session = {};
+        session = nullptr;
     }
-    if (session && session->shipId == shipId &&
-        session->rangerType == static_cast<unsigned char>(rangerType))
+    if (!session) session = FindSessionById(shipId);
+    if (session && session->rangerType == type)
     {
+        session->ship = ship;
         RestoreMask(*session);
         result = 1;
     }
-    else if (!session && IsExpectedShip(
-        ship,
-        static_cast<unsigned char>(rangerType)))
+    else if (!session && !reused)
     {
         // A save can be loaded into a fresh process before its active session
         // is reasserted. Clear only the exact managed pattern and leave every

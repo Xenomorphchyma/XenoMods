@@ -2194,6 +2194,12 @@ function XDR_ResetSlotData(int reset_slot, int replacement_turn)
 
 function XDR_MarkDead(int dead_slot)
 {
+    // Drop only the native registration: the old address is no longer valid.
+    if(XDR_NativeReady() && xdr_ids[dead_slot] > 1)
+    {
+        unknown forget_dead_mask = ImportedFunction('XenoDomRangersNative', 'XenoDomRangers_ClearNpcChameleon');
+        forget_dead_mask(0, xdr_ids[dead_slot], t_Ranger);
+    }
     XDR_ClearRoute(dead_slot);
     XDR_ResetSlotData(dead_slot, CurTurn() + XDR_ConfigInt(6, 1000));
     if(xdr_test_mode) xdr_test_last_event = 'специалист потерян; замена отложена';

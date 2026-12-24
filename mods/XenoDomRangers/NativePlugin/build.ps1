@@ -91,6 +91,18 @@ try {
         throw "Native XenoDomRangers tests failed."
     }
 
+    $sessionTests = Join-Path $buildRoot "MaskSessionTests.exe"
+    $sessionSources = @(
+        (Join-Path $sourceRoot "mask_policy.cpp"),
+        (Join-Path $sourceRoot "runtime_scan.cpp"),
+        (Join-Path $sourceRoot "xdr_config.cpp"),
+        (Join-Path $testRoot "mask_session_tests.cpp")
+    )
+    & $compiler.FullName @common @sessionSources /Fe:$sessionTests
+    if ($LASTEXITCODE -ne 0) { throw "Mask session test compilation failed." }
+    & $sessionTests
+    if ($LASTEXITCODE -ne 0) { throw "Mask session tests failed." }
+
     function Build-Plugin([string]$Name, [bool]$TestVariant) {
         $output = Join-Path $buildRoot ($Name + ".XenoPlugin.dll")
         $arguments = @($common)

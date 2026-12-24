@@ -58,9 +58,12 @@ Bm ^{
         318=Mods\XenoMods\XenoBG\DATA\PlanetBG\318.gi
         Cheshilan=Mods\XenoMods\XenoBG\DATA\PlanetBG\Cheshilan.gi
         Deeva=Mods\XenoMods\XenoBG\DATA\PlanetBG\Deeva.gi
+        Daeva=Mods\XenoMods\XenoBG\DATA\PlanetBG\Deeva.gi
         Garharl=Mods\XenoMods\XenoBG\DATA\PlanetBG\Garharl.gi
+        Gharharl=Mods\XenoMods\XenoBG\DATA\PlanetBG\Garharl.gi
         None=Mods\XenoMods\XenoBG\DATA\PlanetBG\None.gi
         Tristeria=Mods\XenoMods\XenoBG\DATA\PlanetBG\Tristeria.gi
+        Thristeria=Mods\XenoMods\XenoBG\DATA\PlanetBG\Tristeria.gi
         Uran=Mods\XenoMods\XenoBG\DATA\PlanetBG\Uran.gi
     }
 }
