@@ -195,7 +195,7 @@ function CSL_StrategyBand()
     else result = 6;
 }
 
-// Values are read once by the optional Native Loader plugin from the INI next
+// Values are read by the optional Native Loader plugin from the INI next
 // to its DLL.  If the loader is absent or the plugin is disabled, the exported
 // getter returns -1 and the script keeps these built-in release defaults.
 function CSL_ConfigValue(int config_key, int fallback_value)
@@ -385,12 +385,14 @@ function CSL_FindSourceForPreparation(int safe_count)
         if(source_score_safety > maximum_source_safety) maximum_source_safety = source_score_safety;
     }
 
+    int source_safe_limit = CSL_ConfigValue(276, 5);
+    int source_safe_percent = CSL_ConfigValue(277, 60);
     int equal_choices = 0;
     for(int source_pick_index = 1; source_pick_index < ArrayDim(source_candidate_planets); source_pick_index = source_pick_index + 1)
     {
         dword source_planet = source_candidate_planets[source_pick_index];
         int source_safety = source_safety_values[source_pick_index];
-        if(safe_count >= 5 && source_safety * 100 < maximum_source_safety * 60) continue;
+        if(safe_count >= source_safe_limit && source_safety * 100 < maximum_source_safety * source_safe_percent) continue;
         equal_choices = equal_choices + 1;
         if(RndObject(1, equal_choices, source_planet) == 1) selected = source_planet;
     }
@@ -400,6 +402,7 @@ function CSL_FindSourceForPreparation(int safe_count)
 function CSL_FindTarget(dword frontier_star, dword jump_ship)
 {
     dword selected = 0;
+    int target_nearest_first = CSL_ConfigValue(278, 0);
     int best_threat = -1;
     int best_distance = 1000000;
     if(!frontier_star || !jump_ship) { result = 0; exit; }
@@ -424,7 +427,8 @@ function CSL_FindTarget(dword frontier_star, dword jump_ship)
         if(!strike_group_reachable) continue;
         int threat = StarEnemyThreatLevel(star, 1);
         int enemy_distance = Dist(frontier_star, star);
-        if(threat > best_threat || (threat == best_threat && enemy_distance < best_distance))
+        if((target_nearest_first && (enemy_distance < best_distance || (enemy_distance == best_distance && threat > best_threat))) ||
+           (!target_nearest_first && (threat > best_threat || (threat == best_threat && enemy_distance < best_distance))))
         {
             best_threat = threat;
             best_distance = enemy_distance;
@@ -434,8 +438,17 @@ function CSL_FindTarget(dword frontier_star, dword jump_ship)
     result = selected;
 }
 
+function CSL_ContainerSize()
+{
+    int size_low = CSL_ConfigValue(215, 30);
+    int size_high = CSL_ConfigValue(216, 60);
+    result = size_low;
+    if(size_high > size_low) result = Rnd(size_low, size_high);
+}
+
 function CSL_InflationFactor()
 {
+    if(!CSL_ConfigValue(220, 1)) { result = 100; exit; }
     int factor = 100;
     int start_capital = 0;
     int current_capital = 0;
@@ -1017,7 +1030,7 @@ function CSL_ThreatWithinConvoyLeash(dword threat, dword leader)
     dword convoy_anchor = CSL_ConvoyAnchor(leader);
     if(!convoy_anchor) exit;
     dword convoy_star = CSL_ShipCurrentStar(leader);
-    if(!convoy_star || CSL_ShipCurrentStar(threat) != convoy_star || Dist(threat, convoy_anchor) > 1000) exit;
+    if(!convoy_star || CSL_ShipCurrentStar(threat) != convoy_star || Dist(threat, convoy_anchor) > CSL_ConfigValue(237, 1000)) exit;
     result = 1;
 }
 
@@ -1292,7 +1305,7 @@ function CSL_VolunteerCount()
 function CSL_RecruitVolunteerRanger(dword volunteer_star, dword volunteer_target)
 {
     result = 0;
-    if(!volunteer_star || !volunteer_target || CSL_VolunteerCount() >= 6) exit;
+    if(!volunteer_star || !volunteer_target || CSL_VolunteerCount() >= CSL_ConfigValue(246, 6)) exit;
     dword volunteer_leader = GroupToShip(SupplyStrike);
     if(!volunteer_leader) exit;
     int volunteer_store_index = 0;
@@ -1365,7 +1378,7 @@ function CSL_FindStrikeAssemblyThreat()
         if(!strike_threat) continue;
         if(ShipOwner(strike_threat) != 6 && ShipOwner(strike_threat) != 7)
         {
-            if(!ShipInNormalSpace(threatened_ship) || Dist(strike_threat, threatened_ship) > 1200) continue;
+            if(!ShipInNormalSpace(threatened_ship) || Dist(strike_threat, threatened_ship) > CSL_ConfigValue(247, 1200)) continue;
         }
         result = strike_threat;
         exit;
@@ -1394,16 +1407,16 @@ function CSL_FindStrikeAssemblyThreat()
         int near_rally = 0;
         if(rally_base)
         {
-            if(ShipInNormalSpace(rally_base) && Dist(protected_ranger, rally_base) <= 1200) near_rally = 1;
+            if(ShipInNormalSpace(rally_base) && Dist(protected_ranger, rally_base) <= CSL_ConfigValue(248, 1200)) near_rally = 1;
         }
         if(!rally_base && csl_strike_rally_ready &&
-           DistCoords(CoordX(protected_ranger), CoordY(protected_ranger), csl_strike_rally_x, csl_strike_rally_y) <= 1200) near_rally = 1;
+           DistCoords(CoordX(protected_ranger), CoordY(protected_ranger), csl_strike_rally_x, csl_strike_rally_y) <= CSL_ConfigValue(248, 1200)) near_rally = 1;
         if(!near_rally && GroupCount(SupplyStrike))
         {
             dword rally_leader = GroupToShip(SupplyStrike);
             if(rally_leader)
             {
-                if(ShipInNormalSpace(rally_leader) && CSL_ShipCurrentStar(rally_leader) == rally_star && Dist(protected_ranger, rally_leader) <= 1200)
+                if(ShipInNormalSpace(rally_leader) && CSL_ShipCurrentStar(rally_leader) == rally_star && Dist(protected_ranger, rally_leader) <= CSL_ConfigValue(248, 1200))
                     near_rally = 1;
             }
         }
@@ -1472,7 +1485,7 @@ function CSL_StrikeAssembled()
         if(!ShipInNormalSpace(assembled_ship) || CSL_ShipCurrentStar(assembled_ship) != rally_star) exit;
         int slot_x = CSL_StrikeRallySlotX(assembled_index);
         int slot_y = CSL_StrikeRallySlotY(assembled_index);
-        if(DistCoords(CoordX(assembled_ship), CoordY(assembled_ship), slot_x, slot_y) > 100) exit;
+        if(DistCoords(CoordX(assembled_ship), CoordY(assembled_ship), slot_x, slot_y) > CSL_ConfigValue(249, 100)) exit;
     }
     result = 1;
 }
@@ -1687,16 +1700,17 @@ function CSL_ApplyViolation(int new_severity)
 {
     if(new_severity <= csl_violation) exit;
     int old_severity = csl_violation;
-    int maloc_penalty = 8;
-    int peleng_penalty = 4;
-    int people_penalty = 10;
-    int fei_penalty = 6;
-    int gaal_penalty = 10;
-    if(csl_source_race == Maloc) maloc_penalty = 15;
-    else if(csl_source_race == Peleng) peleng_penalty = 15;
-    else if(csl_source_race == People) people_penalty = 15;
-    else if(csl_source_race == Fei) fei_penalty = 15;
-    else if(csl_source_race == Gaal) gaal_penalty = 15;
+    int maloc_penalty = CSL_ConfigValue(268, 8);
+    int peleng_penalty = CSL_ConfigValue(269, 4);
+    int people_penalty = CSL_ConfigValue(270, 10);
+    int fei_penalty = CSL_ConfigValue(271, 6);
+    int gaal_penalty = CSL_ConfigValue(272, 10);
+    int sender_penalty = CSL_ConfigValue(273, 15);
+    if(csl_source_race == Maloc) maloc_penalty = sender_penalty;
+    else if(csl_source_race == Peleng) peleng_penalty = sender_penalty;
+    else if(csl_source_race == People) people_penalty = sender_penalty;
+    else if(csl_source_race == Fei) fei_penalty = sender_penalty;
+    else if(csl_source_race == Gaal) gaal_penalty = sender_penalty;
     int maloc_step = round(1.0 * maloc_penalty * new_severity / 100) - round(1.0 * maloc_penalty * old_severity / 100);
     int peleng_step = round(1.0 * peleng_penalty * new_severity / 100) - round(1.0 * peleng_penalty * old_severity / 100);
     int people_step = round(1.0 * people_penalty * new_severity / 100) - round(1.0 * people_penalty * old_severity / 100);
@@ -1707,13 +1721,13 @@ function CSL_ApplyViolation(int new_severity)
     if(people_step > 0) ChangeGlobalRelationsPlanets(Player(), 0, 3, -people_step, 4);
     if(fei_step > 0) ChangeGlobalRelationsPlanets(Player(), 0, 3, -fei_step, 8);
     if(gaal_step > 0) ChangeGlobalRelationsPlanets(Player(), 0, 3, -gaal_step, 16);
-    int source_extra = 70 - 15;
-    int destination_base = 10;
-    if(PlanetRace(csl_destination) == csl_source_race) destination_base = 15;
-    else if(PlanetRace(csl_destination) == Maloc) destination_base = 8;
-    else if(PlanetRace(csl_destination) == Peleng) destination_base = 4;
-    else if(PlanetRace(csl_destination) == Fei) destination_base = 6;
-    int destination_extra = 25 - destination_base;
+    int source_extra = max(0, CSL_ConfigValue(274, 70) - sender_penalty);
+    int destination_base = people_penalty;
+    if(PlanetRace(csl_destination) == Maloc) destination_base = maloc_penalty;
+    else if(PlanetRace(csl_destination) == Peleng) destination_base = peleng_penalty;
+    else if(PlanetRace(csl_destination) == Fei) destination_base = fei_penalty;
+    else if(PlanetRace(csl_destination) == Gaal) destination_base = gaal_penalty;
+    int destination_extra = max(0, CSL_ConfigValue(275, 25) - destination_base);
     int source_step = round(1.0 * source_extra * new_severity / 100) - round(1.0 * source_extra * old_severity / 100);
     int destination_step = round(1.0 * destination_extra * new_severity / 100) - round(1.0 * destination_extra * old_severity / 100);
     if(source_step > 0) RelationToRanger(csl_source, Player(), max(-100, RelationToRanger(csl_source, Player()) - source_step));
@@ -1733,7 +1747,7 @@ function CSL_ProcessConvoyThreats()
         if(!CSL_IsTransportId(Id(threat_transport))) continue;
         dword raw_transport_attacker = ShipGetBad(threat_transport);
         if(!raw_transport_attacker) continue;
-        if(raw_transport_attacker == Player()) CSL_ApplyViolation(40);
+        if(raw_transport_attacker == Player()) CSL_ApplyViolation(CSL_ConfigValue(264, 40));
         dword threat_transport_star = CSL_ShipCurrentStar(threat_transport);
         if(!threat_transport_star) continue;
         dword transport_attacker = CSL_ResolveNormalShipInStar(raw_transport_attacker, threat_transport_star);
@@ -1757,7 +1771,7 @@ function CSL_ProcessConvoyThreats()
         if(!CSL_IsEscortId(Id(threat_escort))) continue;
         dword raw_escort_attacker = ShipGetBad(threat_escort);
         if(!raw_escort_attacker) continue;
-        if(raw_escort_attacker == Player()) CSL_ApplyViolation(40);
+        if(raw_escort_attacker == Player()) CSL_ApplyViolation(CSL_ConfigValue(264, 40));
         dword escorted_transport = CSL_FindNearestTransportToShip(threat_escort);
         dword threat_escort_star = CSL_ShipCurrentStar(threat_escort);
         if(!threat_escort_star) continue;
@@ -1804,7 +1818,7 @@ function CSL_ProcessConvoyThreats()
     }
     for(int threat_cargo_index = 1; threat_cargo_index <= 30; threat_cargo_index = threat_cargo_index + 1)
     {
-        if(CSL_CargoIn(threat_cargo_index, Player())) CSL_ApplyViolation(70);
+        if(CSL_CargoIn(threat_cargo_index, Player())) CSL_ApplyViolation(CSL_ConfigValue(265, 70));
     }
     result = selected_threat;
 }
@@ -1849,10 +1863,11 @@ function CSL_ScheduleCooldown()
     csl_procurement_active = 0;
     if(csl_hostile_systems <= 0)
     {
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     int cooldown_band = CSL_StrategyBand();
+    // Keep the original per-band defaults when a previous plugin is installed.
     int cooldown_min = 450;
     int cooldown_max = 700;
     if(cooldown_band == 2) { cooldown_min = 550; cooldown_max = 850; }
@@ -1861,12 +1876,15 @@ function CSL_ScheduleCooldown()
     else if(cooldown_band == 5) { cooldown_min = 1200; cooldown_max = 1800; }
     else if(cooldown_band == 6) { cooldown_min = 1500; cooldown_max = 2200; }
     else if(cooldown_band == 7) { cooldown_min = 1800; cooldown_max = 2600; }
+    cooldown_min = CSL_ConfigValue(282 + (cooldown_band - 1) * 2, cooldown_min);
+    cooldown_max = max(cooldown_min, CSL_ConfigValue(283 + (cooldown_band - 1) * 2, cooldown_max));
     int difficulty = max(50, min(500, round(0.5 * (GalaxyDiffLevels(4) + GalaxyDiffLevels(5)))));
+    if(!CSL_ConfigValue(209, 1)) difficulty = 100;
     csl_source = 0;
     csl_source_id = 0;
     csl_procurement_mask = RndObject(1, 7, Player());
     csl_procurement_start_turn = CurTurn();
-    csl_next_turn = CurTurn() + max(1, round(1.0 * RndObject(cooldown_min, cooldown_max, Player()) * difficulty / 100));
+    csl_next_turn = CurTurn() + max(1, round(1.0 * CSL_ConfigRoll(cooldown_min, cooldown_max, Player()) * difficulty / 100));
     csl_procurement_mid_turn = csl_procurement_start_turn + (csl_next_turn - csl_procurement_start_turn) / 2;
     csl_procurement_end_turn = csl_next_turn;
     csl_procurement_last_turn = CurTurn() - 1;
@@ -1877,8 +1895,8 @@ function CSL_ProcessProcurement()
     if(!csl_procurement_active || !csl_source || CurTurn() >= csl_procurement_end_turn) exit;
     if(csl_procurement_last_turn >= CurTurn()) exit;
     csl_procurement_last_turn = CurTurn();
-    int procurement_daily = 2;
-    if(CurTurn() < csl_procurement_mid_turn) procurement_daily = 5;
+    int procurement_daily = CSL_ConfigValue(214, 2);
+    if(CurTurn() < csl_procurement_mid_turn) procurement_daily = CSL_ConfigValue(213, 5);
     if(csl_procurement_mask - (csl_procurement_mask / 2) * 2 == 1)
     {
         int procurement_technics_stock = GoodsAdd(csl_source, t_Technics, 0);
@@ -1900,7 +1918,7 @@ function CSL_QueueStrikeOperation()
 {
     if(csl_destination_id <= 1 || csl_delivered_cargo <= 0) exit;
     int queued_build_due = csl_strike_build_due;
-    if(queued_build_due <= 0) queued_build_due = CurTurn() + RndObject(15, 30, csl_destination);
+    if(queued_build_due <= 0) queued_build_due = CurTurn() + CSL_ConfigRoll(CSL_ConfigValue(240, 15), CSL_ConfigValue(241, 30), csl_destination);
     ArrayAdd(csl_strike_queue_destination_ids, csl_destination_id);
     ArrayAdd(csl_strike_queue_delivered_cargo, csl_delivered_cargo);
     ArrayAdd(csl_strike_queue_delivered_escorts, csl_delivered_escorts);
@@ -2546,7 +2564,7 @@ function CSL_ResumeConvoyAfterAmbush()
             rally_planet = CSL_FindNearestReroutePlanet(0);
             if(!rally_planet || !CSL_RoutePlanetSafe(rally_planet))
             {
-                csl_next_turn = CurTurn() + 5;
+                csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
                 exit;
             }
         }
@@ -2612,7 +2630,7 @@ function CSL_EscortsRejoined(dword leader)
             continue;
         }
         if(!ShipInNormalSpace(leader) || !ShipInNormalSpace(rejoin_escort) ||
-           CSL_ShipCurrentStar(rejoin_escort) != CSL_ShipCurrentStar(leader) || Dist(rejoin_escort, leader) > 500)
+           CSL_ShipCurrentStar(rejoin_escort) != CSL_ShipCurrentStar(leader) || Dist(rejoin_escort, leader) > CSL_ConfigValue(238, 500))
         {
             result = 0;
             exit;
@@ -2652,7 +2670,7 @@ function CSL_TransportsRejoined(dword formation_leader)
         if(!ShipInNormalSpace(formation_transport)) exit;
         dword formation_transport_star = CSL_ShipCurrentStar(formation_transport);
         if(formation_transport_star != formation_leader_star) exit;
-        if(Dist(formation_transport, formation_leader) > 450) exit;
+        if(Dist(formation_transport, formation_leader) > CSL_ConfigValue(239, 450)) exit;
     }
     result = 1;
 }
@@ -3194,7 +3212,7 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
             if(active_pirate_hook_capacity < 60)
             {
                 int hook_reentry_takeoff_turn = csl_ambush_takeoff_turn;
-                csl_ambush_takeoff_turn = CurTurn() + 1;
+                csl_ambush_takeoff_turn = CurTurn() + CSL_ConfigValue(232, 1);
                 CSL_EnsureAmbushPirateHook(pending_pirate);
                 csl_ambush_takeoff_turn = hook_reentry_takeoff_turn;
                 continue;
@@ -3310,7 +3328,7 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
                 continue;
             }
             int ambush_patrol_phase = (CurTurn() + pending_pirate_index) - ((CurTurn() + pending_pirate_index) / 4) * 4;
-            int ambush_patrol_radius = 900 + 120 * (pending_pirate_index - (pending_pirate_index / 3) * 3);
+            int ambush_patrol_radius = CSL_ConfigValue(234, 900) + 120 * (pending_pirate_index - (pending_pirate_index / 3) * 3);
             int ambush_patrol_x = CoordX(pending_target_place);
             int ambush_patrol_y = CoordY(pending_target_place);
             if(ambush_patrol_phase == 0) ambush_patrol_x = ambush_patrol_x + ambush_patrol_radius;
@@ -3343,7 +3361,8 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
         result = 1;
         exit;
     }
-    if(!ambush_star || !ambush_target || csl_source_race == Peleng) exit;
+    if(!ambush_star || !ambush_target) exit;
+    if(!CSL_ConfigValue(225, 1) || (csl_source_race == Peleng && CSL_ConfigValue(226, 1))) exit;
     int ambush_star_id = Id(ambush_star);
     // The roll belongs to this visit, not to every day spent in the system.
     // A scalar is deliberate: the old persistent growing array could lose its
@@ -3364,16 +3383,19 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
     }
     dword ambush_pirate_base = StarRuins(ambush_star, 'PB');
     int ambush_chance = 0;
-    if(ambush_peleng_planet) ambush_chance = ambush_chance + 5;
-    if(ambush_pirate_base) ambush_chance = ambush_chance + 5;
+    if(ambush_peleng_planet) ambush_chance = min(100, ambush_chance + CSL_ConfigValue(227, 5));
+    if(ambush_pirate_base) ambush_chance = min(100, ambush_chance + CSL_ConfigValue(228, 5));
     if(ambush_chance <= 0 || Rnd(1, 100) > ambush_chance) exit;
     csl_ambush_origin_planet_id = 0;
     csl_ambush_origin_base_id = 0;
     if(ambush_peleng_planet) csl_ambush_origin_planet_id = Id(ambush_peleng_planet);
     if(ambush_pirate_base) csl_ambush_origin_base_id = Id(ambush_pirate_base);
     csl_ambush_target_id = Id(ambush_target);
-    int ambush_spawn_count = max(1, min(8, CSL_LiveEscortCount() + Rnd(-1, 1)));
-    csl_ambush_takeoff_turn = CurTurn() + 1;
+    int pirate_spread = CSL_ConfigValue(231, 1);
+    int pirate_delta = 0;
+    if(pirate_spread > 0) pirate_delta = Rnd(0 - pirate_spread, pirate_spread);
+    int ambush_spawn_count = max(CSL_ConfigValue(229, 1), min(CSL_ConfigValue(230, 8), CSL_LiveEscortCount() + pirate_delta));
+    csl_ambush_takeoff_turn = CurTurn() + CSL_ConfigValue(232, 1);
     int ambush_created_count = 0;
     for(int ambush_create_index = 1; ambush_create_index <= ambush_spawn_count; ambush_create_index = ambush_create_index + 1)
     {
@@ -3385,13 +3407,18 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
         dword created_ambush_pirate = 0;
         int created_ambush_pirate_id = 0;
         int create_from_pirate_base = ambush_pirate_base && !ambush_peleng_planet;
-        if(ambush_pirate_base && ambush_peleng_planet) create_from_pirate_base = Rnd(0, 1);
+        if(ambush_pirate_base && ambush_peleng_planet)
+        {
+            int pirate_base_chance = CSL_ConfigValue(281, 50);
+            if(pirate_base_chance == 50) create_from_pirate_base = Rnd(0, 1);
+            else create_from_pirate_base = Rnd(1, 100) <= pirate_base_chance;
+        }
         if(create_from_pirate_base)
         {
             if(!ambush_pirate_base) continue;
             dword created_ambush_factory = PlanetPirateClan();
             if(!created_ambush_factory) continue;
-            created_ambush_pirate = BuyPirate(created_ambush_factory, 100);
+            created_ambush_pirate = BuyPirate(created_ambush_factory, CSL_ConfigValue(233, 100));
             // This is the only same-turn mutation retained from the known-good
             // batch spawner: move the newly purchased pirate to its real base.
             // No equipment, order or script-data mutation follows this transfer.
@@ -3404,7 +3431,7 @@ function CSL_CheckConvoyAmbush(dword ambush_star, dword ambush_target)
         else
         {
             if(!ambush_peleng_planet) continue;
-            created_ambush_pirate = BuyPirate(ambush_peleng_planet, 100);
+            created_ambush_pirate = BuyPirate(ambush_peleng_planet, CSL_ConfigValue(233, 100));
             if(created_ambush_pirate) created_ambush_pirate_id = Id(created_ambush_pirate);
         }
         if(created_ambush_pirate_id > 1)
@@ -3461,13 +3488,13 @@ function CSL_ReloadCrisisCargo()
         int crisis_reload_slot = CSL_TransportSlotForId(Id(crisis_reload_transport));
         if(crisis_reload_slot <= 0 || crisis_reload_slot >= ArrayDim(csl_transport_cargo_counts)) continue;
         int crisis_reload_count = csl_transport_cargo_counts[crisis_reload_slot];
-        int crisis_reload_base = max(1000, round(2.0 * crisis_price_hull_cost / max(1, crisis_reload_count)));
+        int crisis_reload_base = max(CSL_ConfigValue(217, 1000), round(0.01 * CSL_ConfigValue(218, 200) * crisis_price_hull_cost / max(1, crisis_reload_count)));
         int crisis_reload_required = 0;
         unknown crisis_reload_sizes = newarray(1);
         ArrayClear(crisis_reload_sizes);
         for(int crisis_reload_size_index = 1; crisis_reload_size_index <= crisis_reload_count; crisis_reload_size_index = crisis_reload_size_index + 1)
         {
-            int crisis_reload_size = Rnd(30, 60);
+            int crisis_reload_size = CSL_ContainerSize();
             ArrayAdd(crisis_reload_sizes, crisis_reload_size);
             crisis_reload_required = crisis_reload_required + crisis_reload_size;
         }
@@ -3516,7 +3543,7 @@ function CSL_DeliverTransport(dword ship)
     // Start the preparation delay at the actual final unloading, not after the
     // delivered hulls and escorts have been retired one per date.
     if(!remaining_tracked_transports && csl_delivered_cargo > 0 && csl_strike_build_due <= 0)
-        csl_strike_build_due = CurTurn() + RndObject(15, 30, csl_destination);
+        csl_strike_build_due = CurTurn() + CSL_ConfigRoll(CSL_ConfigValue(240, 15), CSL_ConfigValue(241, 30), csl_destination);
     ShipCalcParam(ship);
     csl_next_turn = CurTurn() + 1;
 }
@@ -3546,7 +3573,7 @@ function CSL_CreateCargo(dword ship, int cargo_index, int crate_base, int crate_
     ItemCost(cargo, max(1, round(1.0 * crate_base * CSL_InflationFactor() / 100)));
     // UtilityFunctions.RndObject rejects quest items as anchors. A fresh
     // built-in roll keeps the 65% chance independent for every container.
-    if(Rnd(1, 100) > 65) NoDropItem(cargo, 1);
+    if(Rnd(1, 100) > CSL_ConfigValue(219, 65)) NoDropItem(cargo, 1);
     CSL_LinkCargo(cargo, cargo_index);
     AddItemToShip(ship, cargo);
     int cargo_id = Id(cargo);
@@ -3660,7 +3687,7 @@ function CSL_SpawnConvoy()
     if(csl_hostile_systems <= 0)
     {
         csl_phase = 0;
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     CSL_SelectComposition();
@@ -3673,12 +3700,12 @@ function CSL_SpawnConvoy()
     csl_arrived_transports = 0;
     csl_violation = 0;
     csl_source_race = PlanetRace(csl_source);
-    dword first_transport = BuyTransport(csl_source, 0, 100);
+    dword first_transport = BuyTransport(csl_source, 0, CSL_ConfigValue(235, 100));
     if(!first_transport)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoRoute'));
         csl_phase = 0;
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     ShipJoin(SupplyTransports, first_transport);
@@ -3695,7 +3722,7 @@ function CSL_SpawnConvoy()
         dword new_transport = first_transport;
         if(transport_index > 1)
         {
-            new_transport = BuyTransport(csl_source, 0, 100);
+            new_transport = BuyTransport(csl_source, 0, CSL_ConfigValue(235, 100));
             if(!new_transport) continue;
             ShipJoin(SupplyTransports, new_transport);
             OrderLock(new_transport, 1);
@@ -3714,7 +3741,7 @@ function CSL_SpawnConvoy()
     }
     for(int escort_index = 1; escort_index <= csl_escort_count; escort_index = escort_index + 1)
     {
-        dword new_escort = BuyWarrior(csl_source, 100);
+        dword new_escort = BuyWarrior(csl_source, CSL_ConfigValue(236, 100));
         if(!new_escort) continue;
         ShipJoin(SupplyEscorts, new_escort);
         OrderLock(new_escort, 1);
@@ -3742,13 +3769,13 @@ function CSL_SpawnConvoy()
         int cargo_transport_slot = CSL_TransportSlotForId(Id(cargo_transport));
         if(cargo_transport_slot <= 0 || cargo_transport_slot >= ArrayDim(csl_transport_cargo_counts)) continue;
         int cargo_count_for_transport = csl_transport_cargo_counts[cargo_transport_slot];
-        int crate_base_for_transport = max(1000, round(2.0 * price_hull_cost / max(1, cargo_count_for_transport)));
+        int crate_base_for_transport = max(CSL_ConfigValue(217, 1000), round(0.01 * CSL_ConfigValue(218, 200) * price_hull_cost / max(1, cargo_count_for_transport)));
         unknown cargo_sizes_for_transport = newarray(1);
         ArrayClear(cargo_sizes_for_transport);
         int cargo_required_space = 0;
         for(int cargo_size_cursor = 1; cargo_size_cursor <= cargo_count_for_transport; cargo_size_cursor = cargo_size_cursor + 1)
         {
-            int generated_cargo_size = Rnd(30, 60);
+            int generated_cargo_size = CSL_ContainerSize();
             ArrayAdd(cargo_sizes_for_transport, generated_cargo_size);
             cargo_required_space = cargo_required_space + generated_cargo_size;
         }
@@ -3814,7 +3841,7 @@ function CSL_BeginStrikeBuild()
     csl_target_star = 0;
     csl_target_star_id = 0;
     csl_operation_announced = 0;
-    csl_operation_deadline = CurTurn() + 300;
+    csl_operation_deadline = CurTurn() + CSL_ConfigValue(245, 300);
     csl_score = 0;
     csl_disqualified = 0;
     CSL_ResetStrikeIds();
@@ -3836,8 +3863,8 @@ function CSL_CreateNextStrikeShip()
     int simple_strike_slot = csl_strike_odd_count && strike_slot == csl_strike_pair_count + 1;
     csl_next_turn = CurTurn() + 1;
     dword ship = 0;
-    if(simple_strike_slot) ship = BuyWarrior(csl_destination, 100);
-    else ship = BuyWarrior(csl_destination, 1000);
+    if(simple_strike_slot) ship = BuyWarrior(csl_destination, CSL_ConfigValue(250, 100));
+    else ship = BuyWarrior(csl_destination, CSL_ConfigValue(251, 1000));
     if(!ship) exit;
     // Register the freshly bought docked ship before any manual equipment
     // changes. This is the same safe lifecycle used by the vanilla military
@@ -3911,10 +3938,11 @@ function CSL_CreateNextStrikeShip()
     }
     if(!simple_strike_slot)
     {
-        int skill = RndObject(5, 6, ship);
+        int skill = CSL_ConfigRoll(CSL_ConfigValue(252, 5), CSL_ConfigValue(253, 6), ship);
         ShipSkill(ship, 0, skill); ShipSkill(ship, 1, skill); ShipSkill(ship, 2, skill);
         ShipSkill(ship, 3, skill); ShipSkill(ship, 4, skill); ShipSkill(ship, 5, skill);
-        ShipImproveItems(ship, 2);
+        int strike_upgrade = CSL_ConfigValue(254, 2);
+        if(strike_upgrade > 0) ShipImproveItems(ship, strike_upgrade);
     }
     ShipCalcParam(ship);
     ShipRefuel(ship);
@@ -4006,19 +4034,19 @@ function CSL_LoadNextStrikeBatchMember()
 
 function CSL_RewardPlayer()
 {
-    if(csl_disqualified)
+    if(csl_disqualified && CSL_ConfigValue(279, 1))
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.Disqualified'));
         exit;
     }
     if(csl_score <= 0) exit;
     int race = PlanetRace(csl_destination);
-    int reward = GalaxyMoney(2, race) + csl_score * GalaxyMoney(0, race);
-    reward = max(1, round(1.0 * reward * CSL_InflationFactor() / 100));
+    int reward = round(0.01 * CSL_ConfigValue(258, 100) * GalaxyMoney(2, race) + 0.01 * CSL_ConfigValue(259, 100) * csl_score * GalaxyMoney(0, race));
+    reward = max(0, round(1.0 * reward * CSL_InflationFactor() / 100));
     ShipMoney(Player(), ShipMoney(Player()) + reward);
-    int relation_gain = min(15, 3 + csl_score / 2);
+    int relation_gain = min(CSL_ConfigValue(262, 15), CSL_ConfigValue(260, 3) + csl_score / CSL_ConfigValue(261, 2));
     RelationToRanger(csl_destination, Player(), min(100, RelationToRanger(csl_destination, Player()) + relation_gain));
-    RelationToRanger(csl_source, Player(), min(100, RelationToRanger(csl_source, Player()) + relation_gain / 2));
+    RelationToRanger(csl_source, Player(), min(100, RelationToRanger(csl_source, Player()) + relation_gain * CSL_ConfigValue(263, 50) / 100));
     AddPlanetNews(Format(CT('XenoCoalitionSupplyLines.Reward'), '#money#', reward, '#score#', csl_score));
 }
 
@@ -4098,7 +4126,7 @@ function CSL_ProcessEvents()
                 if(sold_is_current_context)
                 {
                     if(csl_phase == 2 && (CSL_LiveTransportCount() || CSL_LiveEscortCount()))
-                        CSL_ApplyViolation(70);
+                        CSL_ApplyViolation(CSL_ConfigValue(265, 70));
                     // A normal shop sale now remains a plain x1 sale. The
                     // special RC/PB reward belongs only to the explicit dialog.
                     CSL_ClearCargoIdValue(sold_cargo_id);
@@ -4120,14 +4148,14 @@ function CSL_ProcessEvents()
         int player_assist = event_type == 'PlayerAssistKillsShip' || event_type == 'PlayerCompanionAssistKillsShip' || event_type == 'PlayerTranclucatorAssistKillsShip';
         if(csl_phase == 2 && (player_kill || player_assist))
         {
-            if(CSL_IsTransportId(killed_id)) CSL_ApplyViolation(100);
-            else if(CSL_IsEscortId(killed_id)) CSL_ApplyViolation(70);
+            if(CSL_IsTransportId(killed_id)) CSL_ApplyViolation(CSL_ConfigValue(267, 100));
+            else if(CSL_IsEscortId(killed_id)) CSL_ApplyViolation(CSL_ConfigValue(266, 70));
         }
         int strike_lifecycle_active = csl_phase == 13 || csl_phase == 14 || csl_phase == 15 || csl_phase == 4 || csl_phase == 5;
         if(strike_lifecycle_active && (player_kill || player_assist))
         {
             if(CSL_IsStrikeId(killed_id)) csl_disqualified = 1;
-            else if(csl_phase == 4 && csl_operation_announced && csl_score < 20 && GalaxyEventData(i, 1) == csl_target_star_id &&
+            else if(csl_phase == 4 && csl_operation_announced && csl_score < CSL_ConfigValue(255, 20) && GalaxyEventData(i, 1) == csl_target_star_id &&
                     (GalaxyEventData(i, 0) == t_Kling || GalaxyEventData(i, 0) == t_Pirate))
             {
                 int score_already_counted = 0;
@@ -4144,8 +4172,8 @@ function CSL_ProcessEvents()
                 if(!score_already_counted && score_store_index)
                 {
                     csl_scored_kill_ids[score_store_index] = killed_id;
-                    if(player_kill) csl_score = min(20, csl_score + 2);
-                    else csl_score = min(20, csl_score + 1);
+                    if(player_kill) csl_score = min(CSL_ConfigValue(255, 20), csl_score + CSL_ConfigValue(256, 2));
+                    else csl_score = min(CSL_ConfigValue(255, 20), csl_score + CSL_ConfigValue(257, 1));
                 }
             }
         }
@@ -4436,7 +4464,7 @@ function CSL_InitializeConvoyContext(int context_slot, int delay_minimum, int de
     csl_replan_pending = 0;
     csl_procurement_mask = RndObject(1, 7, Player());
     csl_procurement_start_turn = CurTurn();
-    csl_next_turn = max(301, CurTurn()) + RndObject(delay_minimum, delay_maximum, Player());
+    csl_next_turn = max(CSL_ConfigValue(200, 301), CurTurn()) + CSL_ConfigRoll(delay_minimum, delay_maximum, Player());
     csl_procurement_mid_turn = csl_procurement_start_turn + (csl_next_turn - csl_procurement_start_turn) / 2;
     csl_procurement_end_turn = csl_next_turn;
     csl_procurement_last_turn = CurTurn() - 1;
@@ -4583,9 +4611,9 @@ if(csl_storage_version < 8)
 
 if(!csl_initialized)
 {
-    CSL_InitializeConvoyContext(1, 120, 200);
-    CSL_InitializeConvoyContext(2, 180, 300);
-    CSL_InitializeConvoyContext(3, 240, 400);
+    CSL_InitializeConvoyContext(1, CSL_ConfigValue(201, 120), CSL_ConfigValue(202, 200));
+    CSL_InitializeConvoyContext(2, CSL_ConfigValue(203, 180), CSL_ConfigValue(204, 300));
+    CSL_InitializeConvoyContext(3, CSL_ConfigValue(205, 240), CSL_ConfigValue(206, 400));
     CSL_LoadContext(4);
     csl_phase = -1;
     CSL_SaveContext(4);
@@ -4662,7 +4690,7 @@ if(csl_phase == 10)
     for(int failed_cargo_index = 1; failed_cargo_index <= 30; failed_cargo_index = failed_cargo_index + 1)
         CSL_ReleaseCargoSlot(failed_cargo_index);
     csl_phase = 0;
-    csl_next_turn = CurTurn() + 30;
+    csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
     exit;
 }
 
@@ -4678,7 +4706,7 @@ if(csl_phase == 0 && CurTurn() >= csl_next_turn)
     if(csl_hostile_systems <= 0)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoTargets'));
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     csl_destination = 0;
@@ -4686,7 +4714,7 @@ if(csl_phase == 0 && CurTurn() >= csl_next_turn)
     if(!csl_source)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoRoute'));
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     csl_source_id = Id(csl_source);
@@ -4694,7 +4722,8 @@ if(csl_phase == 0 && CurTurn() >= csl_next_turn)
     csl_target_star_id = 0;
     csl_preparation_band = CSL_StrategyBand();
     int build_difficulty = max(50, min(500, round(0.5 * (GalaxyDiffLevels(2) + GalaxyDiffLevels(4)))));
-    int build_turns = max(1, round(1.0 * RndObject(30, 60, csl_source) * build_difficulty / 100));
+    if(!CSL_ConfigValue(210, 1)) build_difficulty = 100;
+    int build_turns = max(1, round(1.0 * CSL_ConfigRoll(CSL_ConfigValue(207, 30), CSL_ConfigValue(208, 60), csl_source) * build_difficulty / 100));
     csl_next_turn = CurTurn() + build_turns;
     csl_phase = 1;
     AddPlanetNews(Format(CT('XenoCoalitionSupplyLines.Preparing'), '#source#', Name(csl_source), '#turns#', build_turns));
@@ -4707,21 +4736,21 @@ if(csl_phase == 1 && CurTurn() >= csl_next_turn)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoTargets'));
         csl_phase = 0;
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     if(CSL_StrategyBand() != csl_preparation_band)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoRoute'));
         csl_phase = 0;
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     if(!CSL_IsFreeStar(PlanetToStar(csl_source)) || PlanetEco(csl_source) != 2)
     {
         AddPlanetNews(CT('XenoCoalitionSupplyLines.NoRoute'));
         csl_phase = 0;
-        csl_next_turn = CurTurn() + 30;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(211, 30);
         exit;
     }
     CSL_SpawnConvoy();
@@ -4783,14 +4812,14 @@ if(csl_phase == 2)
             dword lost_escort = GroupShip(SupplyEscorts, lost_escort_index);
             if(!lost_escort) continue;
             if(!CSL_IsEscortId(Id(lost_escort))) continue;
-            if(ShipGetBad(lost_escort) == Player()) CSL_ApplyViolation(40);
+            if(ShipGetBad(lost_escort) == Player()) CSL_ApplyViolation(CSL_ConfigValue(264, 40));
         }
         for(int lost_cargo_index = 1; lost_cargo_index <= 30; lost_cargo_index = lost_cargo_index + 1)
-            if(CSL_CargoIn(lost_cargo_index, Player())) CSL_ApplyViolation(70);
+            if(CSL_CargoIn(lost_cargo_index, Player())) CSL_ApplyViolation(CSL_ConfigValue(265, 70));
         csl_phase = 12;
         csl_next_turn = CurTurn() + 1;
         if(csl_delivered_cargo > 0 && csl_strike_build_due <= 0)
-            csl_strike_build_due = CurTurn() + RndObject(15, 30, csl_destination);
+            csl_strike_build_due = CurTurn() + CSL_ConfigRoll(CSL_ConfigValue(240, 15), CSL_ConfigValue(241, 30), csl_destination);
         exit;
     }
     if(csl_ambush_resume_route)
@@ -4902,7 +4931,7 @@ if(csl_phase == 2)
         if(!CSL_TryImmediateReroute())
         {
             AddPlanetNews(CT('XenoCoalitionSupplyLines.RerouteWaiting'));
-            csl_next_turn = CurTurn() + 5;
+            csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
         }
         exit;
     }
@@ -4912,7 +4941,7 @@ if(csl_phase == 2)
         if(!CSL_TryImmediateReroute())
         {
             AddPlanetNews(CT('XenoCoalitionSupplyLines.RerouteWaiting'));
-            csl_next_turn = CurTurn() + 5;
+            csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
         }
         exit;
     }
@@ -4923,7 +4952,7 @@ if(csl_phase == 2)
         if(!CSL_TryImmediateReroute())
         {
             AddPlanetNews(CT('XenoCoalitionSupplyLines.RerouteWaiting'));
-            csl_next_turn = CurTurn() + 5;
+            csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
         }
         exit;
     }
@@ -5040,7 +5069,7 @@ if(csl_phase == 2)
         else
         {
             CSL_CommitReroute(active_route_planet, 1);
-            csl_next_turn = CurTurn() + 5;
+            csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
             AddPlanetNews(CT('XenoCoalitionSupplyLines.RerouteWaiting'));
         }
         exit;
@@ -5091,7 +5120,7 @@ if(csl_phase == 2)
     {
         for(int theft_cursor = 1; theft_cursor <= 30; theft_cursor = theft_cursor + 1)
         {
-            if(CSL_CargoIn(theft_cursor, Player())) CSL_ApplyViolation(70);
+            if(CSL_CargoIn(theft_cursor, Player())) CSL_ApplyViolation(CSL_ConfigValue(265, 70));
         }
     }
     exit;
@@ -5101,7 +5130,7 @@ if(csl_phase == 16)
 {
     if(CurTurn() < csl_next_turn) exit;
     csl_next_turn = CurTurn() + 1;
-    if(csl_crisis_trips_completed >= 3)
+    if(csl_crisis_trips_completed >= CSL_ConfigValue(224, 3))
     {
         if(CSL_LiveTransportCount())
         {
@@ -5120,7 +5149,7 @@ if(csl_phase == 16)
             ShipDestroy(crisis_final_transport);
             exit;
         }
-        csl_strike_build_due = CurTurn() + RndObject(15, 30, csl_destination);
+        csl_strike_build_due = CurTurn() + CSL_ConfigRoll(CSL_ConfigValue(240, 15), CSL_ConfigValue(241, 30), csl_destination);
         csl_phase = 12;
         exit;
     }
@@ -5487,14 +5516,14 @@ if(csl_phase == 14)
     if(!assembled_target)
     {
         csl_target_star_id = 0;
-        csl_next_turn = CurTurn() + 5;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
         exit;
     }
     int previous_assembled_target_id = csl_target_star_id;
     csl_target_star = assembled_target;
     csl_target_star_id = Id(assembled_target);
     csl_strike_ready_since = CurTurn();
-    if(!csl_strike_launch_turn) csl_strike_launch_turn = CurTurn() + RndObject(25, 50, csl_destination);
+    if(!csl_strike_launch_turn) csl_strike_launch_turn = CurTurn() + CSL_ConfigRoll(CSL_ConfigValue(242, 25), CSL_ConfigValue(243, 50), csl_destination);
     if(!csl_strike_prepared_announced)
     {
         str strike_prepared_notice = Format(CT('XenoCoalitionSupplyLines.StrikePrepared'), '#destination#', Name(csl_destination), '#target#', StarName(csl_target_star), '#date#', GameDateTxtByTurn(csl_strike_launch_turn));
@@ -5582,20 +5611,20 @@ if(csl_phase == 15)
             csl_target_star_id = 0;
             csl_strike_ready_since = 0;
             csl_phase = 14;
-            csl_next_turn = CurTurn() + 5;
+            csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
             exit;
         }
         csl_target_star = replacement_target;
         csl_target_star_id = Id(replacement_target);
         csl_strike_ready_since = CurTurn();
-        csl_strike_launch_turn = max(csl_strike_launch_turn, CurTurn() + 10);
+        csl_strike_launch_turn = max(csl_strike_launch_turn, CurTurn() + CSL_ConfigValue(244, 10));
         csl_strike_countdown_announced = 0;
         str waiting_retarget_notice = Format(CT('XenoCoalitionSupplyLines.StrikeRetargeted'), '#destination#', Name(csl_destination), '#target#', StarName(csl_target_star), '#date#', GameDateTxtByTurn(csl_strike_launch_turn));
         AddPlanetNews(waiting_retarget_notice, 26);
         CSL_PublishStrikeAlert(waiting_retarget_notice);
     }
     if(CSL_PruneVolunteerRangers(ready_star, csl_target_star)) exit;
-    if(CSL_VolunteerCount() < 6 && CSL_RecruitVolunteerRanger(ready_star, csl_target_star)) exit;
+    if(CSL_VolunteerCount() < CSL_ConfigValue(246, 6) && CSL_RecruitVolunteerRanger(ready_star, csl_target_star)) exit;
     if(!csl_strike_countdown_announced && CurTurn() < csl_strike_launch_turn && CurTurn() + 1 >= csl_strike_launch_turn)
     {
         AddPlanetNews(Format(CT('XenoCoalitionSupplyLines.StrikeCountdown'), '#destination#', Name(csl_destination), '#target#', StarName(csl_target_star)), 26);
@@ -5651,7 +5680,7 @@ if(csl_phase == 4)
             csl_target_star = launch_replacement_target;
             csl_target_star_id = Id(launch_replacement_target);
             csl_strike_ready_since = CurTurn();
-            csl_strike_launch_turn = CurTurn() + 10;
+            csl_strike_launch_turn = CurTurn() + CSL_ConfigValue(244, 10);
             csl_operation_announced = 0;
             csl_phase = 15;
             str launch_retarget_notice = Format(CT('XenoCoalitionSupplyLines.StrikeRetargeted'), '#destination#', Name(csl_destination), '#target#', StarName(csl_target_star), '#date#', GameDateTxtByTurn(csl_strike_launch_turn));
@@ -5666,7 +5695,7 @@ if(csl_phase == 4)
         csl_strike_ready_since = 0;
         csl_operation_announced = 0;
         csl_phase = 14;
-        csl_next_turn = CurTurn() + 5;
+        csl_next_turn = CurTurn() + CSL_ConfigValue(212, 5);
         exit;
     }
     if(csl_strike_departed && StarOwner(csl_target_star) == 0)
@@ -5731,7 +5760,7 @@ if(csl_phase == 4)
         CSL_ClearStrikeAlert();
         csl_strike_departed = 1;
         csl_operation_announced = 1;
-        csl_operation_deadline = CurTurn() + 300;
+        csl_operation_deadline = CurTurn() + CSL_ConfigValue(245, 300);
         AddPlanetNews(Format(CT('XenoCoalitionSupplyLines.Operation'), '#destination#', Name(csl_destination), '#target#', StarName(csl_target_star)), 26);
         for(int operation_jump_index = 0; operation_jump_index < GroupCount(SupplyStrike); operation_jump_index = operation_jump_index + 1)
         {

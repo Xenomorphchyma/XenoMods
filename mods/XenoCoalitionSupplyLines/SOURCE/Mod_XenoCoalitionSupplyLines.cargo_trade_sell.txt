@@ -11,9 +11,20 @@ if(!trade_base)
     exit;
 }
 str trade_base_type = Format(ShipType(trade_base), '_licensed', '', '');
+unknown trade_settings = ImportedFunction('XenoCoalitionSupplyLinesConfig', 'XenoCoalitionSupplyLines_GetConfigInt');
+int trade_rangerprice = trade_settings(221);
+if(trade_rangerprice < 1 || trade_rangerprice > 500) trade_rangerprice = 150;
+int trade_pirateprice = trade_settings(222);
+if(trade_pirateprice < 1 || trade_pirateprice > 500) trade_pirateprice = 200;
+int trade_rangerdays = trade_settings(223);
+if(trade_rangerdays < 1 || trade_rangerdays > 1000) trade_rangerdays = 60;
+int trade_scalerangerdays = trade_settings(280);
+if(trade_scalerangerdays < 0 || trade_scalerangerdays > 1) trade_scalerangerdays = 1;
+int trade_theftseverity = trade_settings(265);
+if(trade_theftseverity < 0 || trade_theftseverity > 100) trade_theftseverity = 70;
 int trade_multiplier = 0;
-if(trade_base_type == 'RC') trade_multiplier = 150;
-else if(trade_base_type == 'PB') trade_multiplier = 200;
+if(trade_base_type == 'RC') trade_multiplier = trade_rangerprice;
+else if(trade_base_type == 'PB') trade_multiplier = trade_pirateprice;
 if(trade_multiplier <= 0)
 {
     DChange(4);
@@ -62,7 +73,7 @@ for(int trade_registry_index = ArrayDim(csl_cargo_registry) - 1; trade_registry_
             trade_was_active_convoy_cargo = 1;
             csl_context_active_cargo_ids[trade_context_cargo_offset] = 0;
             if(csl_context_state[trade_context_base + 1] == 2)
-                csl_context_state[trade_context_base + 32] = max(csl_context_state[trade_context_base + 32], 70);
+                csl_context_state[trade_context_base + 32] = max(csl_context_state[trade_context_base + 32], trade_theftseverity);
         }
     }
     // Clear the actual thirty-slot cargo table before FreeItem invalidates the
@@ -74,8 +85,9 @@ for(int trade_registry_index = ArrayDim(csl_cargo_registry) - 1; trade_registry_
     if(trade_base_type == 'RC')
     {
         int trade_ranger_difficulty = max(50, min(500, round(0.5 * (GalaxyDiffLevels(2) + GalaxyDiffLevels(4)))));
+        if(!trade_scalerangerdays) trade_ranger_difficulty = 100;
         ArrayAdd(csl_rc_queue_base_ids, Id(trade_base));
-        ArrayAdd(csl_rc_queue_due_turns, CurTurn() + max(1, round(60.0 * trade_ranger_difficulty / 100)));
+        ArrayAdd(csl_rc_queue_due_turns, CurTurn() + max(1, round(1.0 * trade_rangerdays * trade_ranger_difficulty / 100)));
     }
 }
 if(trade_count > 0)

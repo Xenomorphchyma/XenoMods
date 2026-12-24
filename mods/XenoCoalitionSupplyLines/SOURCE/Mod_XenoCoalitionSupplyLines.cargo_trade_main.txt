@@ -13,9 +13,14 @@ if(!trade_base)
     exit;
 }
 str trade_base_type = Format(ShipType(trade_base), '_licensed', '', '');
+unknown trade_settings = ImportedFunction('XenoCoalitionSupplyLinesConfig', 'XenoCoalitionSupplyLines_GetConfigInt');
+int trade_rangerprice = trade_settings(221);
+if(trade_rangerprice < 1 || trade_rangerprice > 500) trade_rangerprice = 150;
+int trade_pirateprice = trade_settings(222);
+if(trade_pirateprice < 1 || trade_pirateprice > 500) trade_pirateprice = 200;
 int trade_multiplier = 0;
-if(trade_base_type == 'RC') trade_multiplier = 150;
-else if(trade_base_type == 'PB') trade_multiplier = 200;
+if(trade_base_type == 'RC') trade_multiplier = trade_rangerprice;
+else if(trade_base_type == 'PB') trade_multiplier = trade_pirateprice;
 if(trade_multiplier <= 0)
 {
     DText(CT('XenoCoalitionSupplyLines.CargoTradeUnavailable'));

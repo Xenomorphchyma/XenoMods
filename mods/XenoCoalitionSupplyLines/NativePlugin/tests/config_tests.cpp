@@ -8,6 +8,9 @@ extern "C" BOOL WINAPI XenoPlugin_Query(XenoPluginInfoV1* info);
 extern "C" DWORD WINAPI XenoPlugin_Initialize(const XenoPluginHostV1* host);
 extern "C" int __cdecl XenoCoalitionSupplyLines_GetConfigInt(int key);
 
+#include "../include/xeno_settings_v1.h"
+extern "C" DWORD WINAPI XenoPlugin_SettingsV1(XenoSettingsV1*);
+
 namespace
 {
     int WINAPI TestConfigGetInt(
@@ -48,7 +51,7 @@ int main()
     Require(XenoPlugin_Query(&info) == TRUE, "plugin query failed");
     Require(info.requiredHostApi == XENO_NATIVE_HOST_API_V1, "unexpected host ABI");
     Require(std::wstring(info.id) == L"XenoCoalitionSupplyLines", "unexpected plugin id");
-    Require(std::wstring(info.version) == L"1.0.83", "unexpected plugin version");
+    Require(std::wstring(info.version) == L"1.0.84", "unexpected plugin version");
 
     XenoPluginHostV1 host = {};
     host.size = sizeof(host);
@@ -66,6 +69,34 @@ int main()
     Require(XenoCoalitionSupplyLines_GetConfigInt(104) == 13, "strike maximum was not read");
     Require(XenoCoalitionSupplyLines_GetConfigInt(105) == 2, "concurrent convoy limit was not read");
     Require(XenoCoalitionSupplyLines_GetConfigInt(999) == -1, "unknown key must be rejected");
+    using R = XenoSettingsV1;
+    R request;
+    request.section=L"Ambush";
+    request.key=L"BaseChance";
+    Require(XenoPlugin_SettingsV1(&request)==R::Live && request.type==R::Integer &&
+            request.minimum==0 && request.maximum==100, "ambush range");
+    request.key=L"AmbushEnabled";
+    Require(XenoPlugin_SettingsV1(&request)==R::Live && request.type==R::Switch, "ambush switch");
+    auto run=[&](R::Operation op, const wchar_t* section=nullptr, const wchar_t* key=nullptr,
+                 const wchar_t* value=nullptr) {
+        R r; r.op=op; r.section=section; r.key=key; r.value=value;
+        return XenoPlugin_SettingsV1(&r);
+    };
+    Require(run(R::Begin)==R::Live && run(R::Set,L"Ambush",L"BaseChance",L"101")==R::Restart,
+            "out of range chance accepted");
+    Require(run(R::Begin)==R::Live &&
+        run(R::Set,L"Ambush",L"BaseChance",L"0")==R::Live &&
+        run(R::Set,L"Cargo",L"CargoSizeMin",L"45")==R::Live &&
+        run(R::Set,L"Cargo",L"CargoSizeMax",L"20")==R::Live &&
+        run(R::Set,L"Band80To100",L"Cooldown1Min",L"950")==R::Live &&
+        run(R::Set,L"Rewards",L"ScoreReward",L"250")==R::Live &&
+        run(R::Check)==R::Live, "draft");
+    auto get=XenoCoalitionSupplyLines_GetConfigInt;
+    Require(get(228)==5 && get(216)==60 && get(283)==700, "draft leaked");
+    Require(run(R::Publish)==R::Live && get(228)==0 && get(216)==45 &&
+            get(283)==950 && get(259)==250, "live values or normalized ranges");
+    Require(run(R::Rollback)==R::Live && get(228)==5 && get(216)==60 &&
+            get(283)==700 && get(259)==100, "rollback");
     std::cout << "CSL native config tests passed\n";
     return 0;
 }
