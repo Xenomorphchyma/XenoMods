@@ -33,15 +33,15 @@
     },
     {
       "name": "XenoBG",
-      "runtimeEntries": ["ModuleInfo.txt", "XenoBG.pkg", "CFG"]
+      "runtimeEntries": ["ModuleInfo.txt", "INSTALL.TXT", "XenoBG.pkg", "CFG"]
     },
     {
       "name": "XenoCoalitionBG",
-      "runtimeEntries": ["ModuleInfo.txt", "XenoCoalitionBG.pkg", "CFG"]
+      "runtimeEntries": ["ModuleInfo.txt", "INSTALL.TXT", "XenoCoalitionBG.pkg", "CFG"]
     },
     {
       "name": "XenoStationsBG",
-      "runtimeEntries": ["ModuleInfo.txt", "XenoStationsBG.pkg", "CFG"]
+      "runtimeEntries": ["ModuleInfo.txt", "INSTALL.TXT", "XenoStationsBG.pkg", "CFG"]
     },
     {
       "name": "XenoRangers",

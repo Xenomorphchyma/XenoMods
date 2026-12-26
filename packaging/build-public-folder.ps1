@@ -61,6 +61,7 @@ foreach ($entry in $config.loaderEntries) {
 }
 
 $categoryRoot = Join-Path $outputFull ('Mods\' + $config.category)
+$packageInstallFiles = @()
 foreach ($mod in $config.mods) {
     # Developer tools live outside mods/ and name their runtime folder.
     $modSource = if ($mod.source) { Join-Path $repoRoot $mod.source } else { Join-Path (Join-Path $repoRoot 'mods') $mod.name }
@@ -76,13 +77,34 @@ foreach ($mod in $config.mods) {
         }
         Remove-Item -LiteralPath $excludedTarget -Force
     }
+
+    # INSTALL.TXT mounts the resource packages. Missing registrations fail only
+    # when the game first loads a background from the affected package.
+    $packages = @(Get-ChildItem -LiteralPath $modTarget -File -Filter '*.pkg')
+    if ($packages.Count) {
+        $install = Join-Path $modTarget 'INSTALL.TXT'
+        $text = Get-Content -LiteralPath $install -Raw -Encoding UTF8
+        if ($text -notmatch '(?is)^\s*Packages\s*\{([^{}]+)\}\s*$') {
+            throw "Missing Packages block in $install"
+        }
+        $paths = @([regex]::Matches($Matches[1], '(?im)^[ \t]*Package[ \t]*=[ \t]*([^\r\n]+)') |
+            ForEach-Object { $_.Groups[1].Value.Trim().Replace('/', '\') })
+        foreach ($package in $packages) {
+            $path = $package.FullName.Substring($outputFull.Length + 1)
+            if ($paths -notcontains $path) {
+                throw "Package not registered in $install - $path"
+            }
+        }
+        $packageInstallFiles += $install
+    }
 }
 
 & (Join-Path $PSScriptRoot 'embed-ini.ps1') -StageRoot $outputFull
 
 $forbidden = Get-ChildItem -LiteralPath $outputFull -File -Recurse -Force | Where-Object {
     $relative = $_.FullName.Substring($outputFull.Length + 1).Replace('\', '/')
-    ($relative -match '(?i)(^|/)(README[^/]*|INSTALL[^/]*)$' -and $relative -ne 'README.md') -or
+    ($relative -match '(?i)(^|/)(README[^/]*|INSTALL[^/]*)$' -and $relative -ne 'README.md' -and
+        $packageInstallFiles -notcontains $_.FullName) -or
     ($relative -match '(?i)(^|/)[^/]+\.md$' -and $relative -ne 'README.md') -or
     $relative -match '(?i)(^|/)SOURCE(/|$)' -or
     $relative -match '(?i)(^|/)(Build|\.build|\.srhd-build|\.srhd-cache|TestResults|tests)(/|$)' -or
